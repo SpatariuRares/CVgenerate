@@ -1,0 +1,6 @@
+.venv
+*.pdf
+assets/content.json
+**/__pycache__/*
+translations/*
+output/*

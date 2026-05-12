@@ -1,0 +1,67 @@
+{
+    "name": "YOUR NAME",
+    "title": "YOUR JOB TITLE",
+    "contacts": [
+        "City, Country",
+        "+00 123 456 7890",
+        "email@example.com",
+        "linkedin.com/in/username",
+        "github.com/username"
+    ],
+    "frontend_skills": [
+        "Skill 1",
+        "Skill 2"
+    ],
+    "mobile_skills": [
+        "Skill 1",
+        "Skill 2"
+    ],
+    "backend_skills": [
+        "Skill 1",
+        "Skill 2"
+    ],
+    "soft_skills": [
+        "Soft Skill 1",
+        "Soft Skill 2"
+    ],
+    "languages": [
+        "Language 1 (Level)",
+        "Language 2 (Level)"
+    ],
+    "education": [
+        {
+            "degree": "Degree Name",
+            "school": "University/School",
+            "date": "Year"
+        }
+    ],
+    "profile_summary": "Brief professional summary...",
+    "work_experience": [
+        {
+            "role": "Job Title",
+            "company": "Company Name",
+            "date": "Dates",
+            "description": [
+                "Achievement or responsibility 1",
+                "Achievement or responsibility 2"
+            ]
+        }
+    ],
+    "personal_projects": [
+        {
+            "title": "Portfolio Website",
+            "technologies": [
+                "TypeScript",
+                "React",
+                "CSS"
+            ],
+            "description": [
+                "A personal portfolio site that presents selected projects, experience, and contact information.",
+                "Built with reusable components and responsive layouts so the content is easy to update."
+            ],
+            "link": "github.com/username/portfolio"
+        }
+    ],
+    "certifications": "Certifications list...",
+    "privacy_notice": "GDPR Privacy Notice..."
+}
