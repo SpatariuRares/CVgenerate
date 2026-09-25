@@ -1,6 +1,24 @@
 .venv
+**/__pycache__/*
+
+# Personal CV data stays out of this repo: it is a generator, not a CV.
+# `content_example.json` is the tracked template and is re-included below.
 *.pdf
 assets/content.json
-**/__pycache__/*
+assets/content_*.json
+!assets/content_example.json
+assets/photos/
 translations/*
 output/*
+
+# Secrets: real values live here, never in git. Copy .env.example to start.
+.env
+.env.local
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Notes/vault folder some users keep alongside the generator as the source
+# their content JSON is written from. Never part of this repo.
+brain/

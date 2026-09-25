@@ -65,6 +65,7 @@ def load_content_from_json(path: str) -> CVData:
         personal_projects=personal_projects,
         certifications=data.get("certifications", ""),
         privacy_notice=data.get("privacy_notice", ""),
+        photo=data.get("photo", ""),
         
         # Optional Headers override
         header_contact=headers.get("header_contact", "CONTACT"),

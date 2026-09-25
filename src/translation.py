@@ -2,7 +2,7 @@ import json
 import os
 from deep_translator import GoogleTranslator
 from .models import CVData
-from .config import TRANSLATION_FILE_TEMPLATE
+from .config import translation_path
 from .mapper import CVDataMapper
 from .llm import LLMRefiner
 
@@ -26,14 +26,14 @@ class TranslationService:
             print(f"Translation error: {e}")
             return text
 
-def generate_translation_json(data: CVData, lang: str) -> str:
+def generate_translation_json(data: CVData, lang: str, profile: str = "") -> str:
     """
     Generates a JSON file with translations for the given language.
     Returns the filename of the generated JSON.
     """
     ts = TranslationService(lang)
     mapper = CVDataMapper(ts)
-    filename = TRANSLATION_FILE_TEMPLATE.format(lang=lang)
+    filename = translation_path(lang, profile)
     
     # 1. Structure the data to be translated (with initial Google translations)
     translation_dict = mapper.to_json_dict(data)

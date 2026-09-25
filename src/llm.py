@@ -6,7 +6,7 @@ try:
 except ImportError:
     OpenAILikeClient = None
 
-from .config import OLLAMA_BASE_URL, LLM_MODEL
+from .config import LLM_BASE_URL, LLM_MODEL, LLM_API_KEY, LLM_KEY_IS_PLACEHOLDER
 from .prompts import LLM_SYSTEM_PROMPT, LLM_REFINE_TRANSLATION_PROMPT
 
 # Configure logging
@@ -16,16 +16,24 @@ logger = logging.getLogger(__name__)
 class LLMRefiner:
     def __init__(self):
         self.client = None
-        if OpenAILikeClient:
-            try:
-                self.client = OpenAILikeClient(
-                    api_key="",
-                    base_url=OLLAMA_BASE_URL or "http://localhost:11434",
-                    model=LLM_MODEL or "gpt-oss:120B",
-                    system_prompt=LLM_SYSTEM_PROMPT,
-                )
-            except Exception as e:
-                logger.error(f"Failed to initialize LLM Client: {e}")
+        if not OpenAILikeClient:
+            return
+        if LLM_KEY_IS_PLACEHOLDER and "localhost" not in LLM_BASE_URL:
+            logger.warning(
+                f"No API key for {LLM_BASE_URL} - set OPENROUTER_API_KEY. "
+                f"Refinement would be rejected and silently fall back to the "
+                f"machine translation.")
+            return
+        try:
+            self.client = OpenAILikeClient(
+                api_key=LLM_API_KEY,
+                base_url=LLM_BASE_URL,
+                model=LLM_MODEL,
+                system_prompt=LLM_SYSTEM_PROMPT,
+            )
+            logger.info(f"LLM refiner ready: {LLM_MODEL} via {LLM_BASE_URL}")
+        except Exception as e:
+            logger.error(f"Failed to initialize LLM Client: {e}")
 
     def refine_json_translation(self, translation_dict: Dict[str, Any], original_data: Dict[str, Any], lang: str) -> Dict[str, Any]:
         """

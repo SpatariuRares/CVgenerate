@@ -1,91 +1,145 @@
 # CV Generator
 
-A Python tool that generates a clean, professional CV in PDF format from a JSON file. It supports multiple languages through `deep-translator` and can optionally refine translations with a local OpenAI-compatible/Ollama endpoint.
+A Python tool that generates a clean, professional CV in PDF format from a JSON
+file. It renders two layouts from the same content — a designed two-column CV
+for humans and a single-column one that survives ATS parsing — supports
+multiple languages through `deep-translator`, and can optionally refine
+translations with any OpenAI-compatible endpoint.
 
 ## Features
 
-- Generate a PDF CV from structured JSON content.
-- Keep personal CV data outside git by default.
-- Use `assets/content_example.json` as a safe template.
-- Generate translated CVs with reviewable translation JSON files.
+- **Two layouts from one source**: the designed CV (two columns, circular photo,
+  skill pills) and `--ats` (single column, plain text, page breaks) for job
+  portals that scan a page row by row.
+- **Overflow warnings**: auto page breaks are off in the designed layout, so
+  content past the page bottom is dropped silently. Every build reports how many
+  millimetres are left (`[SPACE]`) and warns before anything is cut
+  (`[WARNING]`); `scripts/build.sh` turns that warning into an exit code.
+- **Reproducible PDFs**: the creation date follows the content file's
+  modification time, not the clock, so rebuilding unchanged content produces a
+  byte-identical file. `SOURCE_DATE_EPOCH` overrides it.
+- **Content profiles**: `assets/content_FE.json` builds a separate CV with its
+  own translation cache, for tailoring per role.
+- **Optional profile photo**, auto-detected in `assets/photos/`, cropped to a
+  circle and shrunk automatically to fit whatever the sidebar text leaves free.
+- **Clickable contacts**: emails, phone numbers and URLs stay plain text for
+  parsers, with the link layered on as a PDF annotation for humans.
+- Personal CV data stays out of git by default; `assets/content_example.json` is
+  the safe template.
 
 ## Prerequisites
 
-- Python 3.8+
+- Python 3.10+ (`datapizza-ai` does not install below it)
 - pip
 
 ## Installation
 
-```powershell
+```bash
 git clone <repository_url>
 cd CVgenerate
-python -m venv .venv
-.venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate        # .venv\Scripts\activate on Windows
 pip install -r requirements.txt
-```
-
-On Linux/macOS, activate the virtual environment with:
-
-```bash
-source .venv/bin/activate
 ```
 
 ## Content Setup
 
 Copy the example file and replace the placeholder values with your CV data:
 
-```powershell
-Copy-Item assets\content_example.json assets\content.json
+```bash
+cp assets/content_example.json assets/content.json
 ```
 
-`assets/content.json` is ignored by git so personal data does not get committed. Keep `assets/content_example.json` generic and safe for the public repository.
+`assets/content.json` is ignored by git so personal data does not get
+committed. Keep `assets/content_example.json` generic.
+
+For a photo, drop a `.jpg`, `.jpeg`, `.png` or `.webp` into `assets/photos/`
+(any aspect ratio: it is cropped to cover the circle). Point the `photo` field
+at a specific file to override the auto-detection, or leave it empty.
 
 ## Usage
 
-Generate an English CV:
-
-```powershell
-python generatecv.py --lang en
+```bash
+python generatecv.py --lang en                              # designed layout
+python generatecv.py --lang en --ats                        # ATS layout
+python generatecv.py --lang it                              # translated
+python generatecv.py --lang en --no-photo                   # skip the photo
+python generatecv.py --lang en --content assets/content_FE.json
 ```
 
-Generate an Italian CV:
+Generated PDFs land in `output/` as `<NAME>_CV[_<PROFILE>]_<LANG>[_ATS].pdf`.
 
-```powershell
-python generatecv.py --lang it
+Or build every variant at once, failing if any of them is clipped:
+
+```bash
+scripts/build.sh                 # assets/content.json, English
+scripts/build.sh FE              # assets/content_FE.json
+LANGS="en it" scripts/build.sh   # both languages
 ```
 
-Generated PDFs are written to `output/` as `<NAME>_CV_<LANG>.pdf`.
+When generating a non-English CV for the first time, the tool writes a
+translation file under `translations/` and waits for you to review it. That
+file is not a string cache: it is a full copy of the CV, and the translated PDF
+is rebuilt **from it**, matched by index — an entry missing there is dropped
+rather than falling back to English. `scripts/check_shape.py` compares the two
+and is run by `build.sh` on every translated build.
 
-When generating a non-English CV, the tool creates a translation file under `translations/` if one does not already exist. Review that file before final PDF generation.
+## Translation Refinement (optional)
+
+The refinement step talks to any OpenAI-compatible endpoint and runs only when
+a non-English language is generated for the first time. Copy `.env.example` to
+`.env` and fill in a key:
+
+```bash
+OPENROUTER_API_KEY=sk-or-v1-...
+```
+
+It defaults to OpenRouter. Note that the prompt carries the full CV — name,
+contacts, employers. To keep that on your machine, point it at a local Ollama
+server instead:
+
+```bash
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_MODEL=translategemma:latest
+```
+
+Without a key the step is skipped and the machine translation is used as-is.
 
 ## Project Structure
 
 - `generatecv.py`: command-line entry point.
+- `scripts/build.sh`: builds every variant and fails on a clipped layout.
+- `scripts/check_shape.py`: compares a content file with its translation mirror.
 - `assets/content_example.json`: public JSON template.
 - `src/models.py`: CV data structures.
 - `src/loader.py`: JSON loading and model hydration.
-- `src/renderer.py`: PDF rendering with `fpdf2`.
+- `src/renderer.py`: designed two-column layout (`fpdf2`).
+- `src/renderer_ats.py`: single-column, parser-friendly layout.
+- `src/photo.py`: photo resolution and circular cover-fit cropping.
 - `src/translation.py`: translation workflow.
 - `src/llm.py`: optional LLM translation refinement.
-- `src/config.py`: paths, layout, colors, and translation settings.
+- `src/config.py`: paths, layout, colors, and endpoint settings.
 
 ## Public Repository Checklist
 
 Before publishing:
 
-- Keep `assets/content.json`, `translations/`, `output/`, `.venv/`, and generated PDFs out of git.
-- Do not commit API keys, private contact details, or real CV data unless you intentionally want it public.
-- The project is released under the MIT License so other people can reuse and adapt it.
+- Keep `assets/content*.json` (except the example), `assets/photos/`,
+  `translations/`, `output/`, `.venv/` and generated PDFs out of git.
+- Never commit `.env`. `.env.example` carries placeholder values only.
+- The project is released under the MIT License so other people can reuse and
+  adapt it.
 
 ## Development
 
 Run commands from the repository root so relative paths resolve correctly.
 
-There is no automated test suite yet. For manual verification, generate a CV from the sample content:
+There is no automated test suite yet. For manual verification:
 
-```powershell
-Copy-Item assets\content_example.json assets\content.json
-python generatecv.py --lang en
+```bash
+cp assets/content_example.json assets/content.json
+scripts/build.sh
 ```
 
-Check that the PDF renders and that text is not clipped.
+Check that the PDFs render, that no `[WARNING]` is printed, and that the exit
+code is 0.

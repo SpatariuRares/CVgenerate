@@ -2,46 +2,50 @@
 
 ## Project Structure & Module Organization
 
-- `generatecv.py` is the command-line entry point.
-- `src/` contains application modules for models, loading, mapping, translation, LLM helpers, configuration, prompts, and PDF rendering.
-- `assets/` stores JSON CV content examples and inputs, such as `content_example.json`.
-- `translations/` and `output/` are generated or local working directories and are ignored by git.
-- `.venv/`, `__pycache__/`, and generated `*.pdf` files should remain untracked.
+- `generatecv.py` is the command-line entry point; `scripts/build.sh` is the supported way to run it.
+- `src/` contains application modules for models, loading, mapping, translation, LLM helpers, configuration, prompts, and PDF rendering. Two renderers live there: `renderer.py` (designed, two columns) and `renderer_ats.py` (single column, parser-friendly).
+- `scripts/` holds the build wrapper and `check_shape.py`.
+- `assets/` holds the content JSON per profile, plus `content_example.json` and `photos/`.
+- `translations/` and `output/` are generated working directories.
+- **Only `content_example.json` is tracked.** Real CV content, photos, translation mirrors, generated PDFs, `.venv/`, `__pycache__/`, `.env` and `.DS_Store` all stay out of git: this repository is the generator, not anyone's CV.
 
 ## Build, Test, and Development Commands
 
-- `python -m venv .venv` creates a local virtual environment.
-- `.venv\Scripts\activate` activates the environment on Windows PowerShell.
-- `pip install -r requirements.txt` installs runtime dependencies including `fpdf2`, `deep-translator`, and Datapizza/OpenAI-like clients.
-- `python generatecv.py --lang en` generates an English CV PDF.
-- `python generatecv.py --lang it` generates an Italian CV PDF or translation output.
+- `python3 -m venv .venv` creates a local virtual environment. Python 3.10+ is required: `datapizza-ai` does not install below it.
+- `source .venv/bin/activate` activates it (macOS/Linux); `.venv\Scripts\activate` on Windows.
+- `pip install -r requirements.txt` installs `fpdf2`, `Pillow`, `deep-translator`, `python-dotenv` and the Datapizza/OpenAI-like clients.
+- `scripts/build.sh [TAG]` builds every variant for a profile and **exits non-zero if content was clipped**. Prefer it over calling `generatecv.py` directly, which reports a broken layout with a `print()` and exits 0. `LANGS="en it"` selects the languages.
+- `python generatecv.py --lang en --content assets/content_FE.json` renders one variant.
 
 Run commands from the repository root so relative paths to `assets/`, `translations/`, and `output/` resolve correctly.
 
 ## Coding Style & Naming Conventions
 
-Use standard Python 3.8+ style with 4-space indentation. Keep modules focused: loading belongs in `loader.py`, transformations in `mapper.py`, rendering in `renderer.py`, and translation or LLM logic in `translation.py` and `llm.py`.
+Use standard Python 3.10+ style with 4-space indentation. Keep modules focused: loading belongs in `loader.py`, transformations in `mapper.py`, rendering in `renderer.py` / `renderer_ats.py`, photo resolution in `photo.py`, and translation or LLM logic in `translation.py` and `llm.py`.
 
-Use `snake_case` for functions, variables, and module-level constants. Use `PascalCase` for dataclasses and model types such as `CVData` and `JobExperience`. Prefer type hints for public functions and keep configuration values centralized in `src/config.py`.
+Use `snake_case` for functions, variables, and module-level constants. Use `PascalCase` for dataclasses and model types such as `CVData` and `JobExperience`. Prefer type hints for public functions and keep configuration values centralized in `src/config.py` — layout measurements in particular, so a spacing change is one edit and not a hunt through the renderer.
 
 ## Testing Guidelines
 
-No automated test suite is currently present. When adding tests, place them under `tests/` and use `pytest` conventions: files named `test_*.py` and functions named `test_*`.
+No automated test suite is present yet. When adding tests, place them under `tests/` and use `pytest` conventions: files named `test_*.py`, functions named `test_*`.
 
-For manual verification, generate at least one CV from sample content:
+What exists instead are two checks, both run by `scripts/build.sh`:
 
-```powershell
-python generatecv.py --lang en
-```
+- `check_shape.py` compares a content JSON against a translation mirror. The translated CV is rebuilt from the mirror by index, so an entry missing there is dropped from the PDF rather than falling back to English.
+- the renderer's own `[WARNING]` lines, which `build.sh` turns into a non-zero exit. It also prints `[SPACE]` with the millimetres left in each column — worth reading before adding a bullet, not only after one overflows.
 
-Check that the PDF renders, text is not clipped, and generated files stay out of git.
+PDFs are deterministic: the creation date follows the content file's modification time, so rebuilding unchanged content yields byte-identical output. Set `SOURCE_DATE_EPOCH` to override.
 
 ## Commit & Pull Request Guidelines
 
-Recent commits use Conventional Commit-style prefixes, especially `feat:`. Continue using concise messages such as `feat: add JSON content loader` or `fix: handle missing translation cache`.
+Write commits in the imperative mood with a short subject line, and keep unrelated changes in separate commits.
 
-Pull requests should include a short summary, verification commands, and screenshots or generated PDF notes for layout changes. Link related issues when available and call out changes involving personal data, API keys, translation behavior, or generated artifacts.
+Pull requests should include a short summary, verification commands, and screenshots or the generated PDF when the change affects layout.
 
 ## Security & Configuration Tips
 
-Do not commit personal CV data, generated PDFs, translation caches, virtual environments, or API credentials. Keep sensitive local configuration in ignored files or environment variables. Use `assets/content_example.json` as the safe template for shared examples.
+Do not commit personal CV data, photos, generated PDFs, translation caches, virtual environments, or API credentials. `.env` is gitignored; `.env.example` carries placeholder values only. API keys are read from the environment (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`).
+
+Note that the refinement step sends the full CV — name, contacts, employers — to whichever endpoint is configured. It defaults to OpenRouter; pointing `LLM_BASE_URL` at a local Ollama server keeps that data on the machine.
+
+Use `assets/content_example.json` as the safe template for shared examples.

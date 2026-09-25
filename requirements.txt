@@ -1,4 +1,6 @@
 fpdf2
+Pillow
 deep-translator
 datapizza-ai
 datapizza-ai-clients-openai-like
+python-dotenv

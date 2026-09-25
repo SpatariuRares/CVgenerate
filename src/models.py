@@ -31,6 +31,10 @@ class CVData:
     personal_projects: List[Project]
     certifications: str
     privacy_notice: str
+
+    # Profile photo: path relative to the project root (or absolute).
+    # Empty means "auto-detect in assets/photos/".
+    photo: str = ""
     
     # Section Headers (Translatable)
     header_contact: str = "CONTACT"

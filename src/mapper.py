@@ -22,6 +22,11 @@ class CVDataMapper:
             "certifications": _t(data.certifications),
             "soft_skills": [_t(s) for s in data.soft_skills],
             "languages": [_t(s) for s in data.languages],
+
+            # Contacts are copied verbatim: emails, phone numbers and URLs must
+            # never be machine-translated. Only free-text lines (the city) are
+            # meant to be edited by hand in the translation file.
+            "contacts": list(data.contacts),
             
             "headers": {
                 "header_contact": _t(data.header_contact),
@@ -106,6 +111,7 @@ class CVDataMapper:
             certifications=t_data.get("certifications", data.certifications),
             soft_skills=t_data.get("soft_skills", data.soft_skills),
             languages=t_data.get("languages", data.languages),
+            contacts=t_data.get("contacts", data.contacts),
             education=new_edu,
             work_experience=new_work,
             personal_projects=new_projects,
