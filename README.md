@@ -24,6 +24,8 @@ translations with any OpenAI-compatible endpoint.
   circle and shrunk automatically to fit whatever the sidebar text leaves free.
 - **Clickable contacts**: emails, phone numbers and URLs stay plain text for
   parsers, with the link layered on as a PDF annotation for humans.
+- **Obsidian + AI agent workflow**: an optional second brain as the source of
+  truth, and a skill that turns a job ad into a tailored CV from it.
 - Personal CV data stays out of git by default; `assets/content_example.json` is
   the safe template.
 
@@ -105,11 +107,51 @@ LLM_MODEL=translategemma:latest
 
 Without a key the step is skipped and the machine translation is used as-is.
 
+## The Obsidian + AI agent workflow
+
+This repository is not only a renderer: it is the execution half of a system
+whose other half is a **second brain**. The idea is that a fact about your
+career is written **once**, in an Obsidian vault, and every CV is generated from
+it — so two CVs can never disagree about the same job.
+
+```bash
+cp -r brain.example brain
+```
+
+`brain/` is gitignored and holds your real notes; `brain.example/` is the
+tracked template. Open `brain/Home.md` first — it explains the structure and the
+rules the whole thing rests on (never invent a metric; every declared skill has
+evidence; before declaring a gap, look at the code).
+
+The agent half is `.claude/skills/cv-da-annuncio/`, a skill for Claude Code (or
+any agent that reads `SKILL.md` files). Paste a job ad and it:
+
+1. stores the ad verbatim in `brain/Ads/<company>.md` and extracts the keyword
+   table, running every acronym through the alias table in `Skills/_Index.md`;
+2. checks each apparent gap **against your actual repositories** before
+   believing it;
+3. stops at a checkpoint with the keywords, the chosen achievements and the
+   source row for every number, before writing a line of JSON;
+4. writes `assets/content_<TAG>.json` and its translation mirror together,
+   builds the PDFs with `scripts/build.sh`, and cuts content if the layout
+   overflows;
+5. verifies the result with `scripts/check_keywords.py`, which extracts the text
+   of the ATS PDFs and reports which claimed keywords a parser actually finds.
+
+The vault holds the **decisions**, the skill holds the **procedure**, and
+neither restates the other — described in two places, they would drift apart.
+
+None of this is required: `generatecv.py` works perfectly well on a
+hand-written `assets/content.json`.
+
 ## Project Structure
 
 - `generatecv.py`: command-line entry point.
 - `scripts/build.sh`: builds every variant and fails on a clipped layout.
 - `scripts/check_shape.py`: compares a content file with its translation mirror.
+- `scripts/check_keywords.py`: checks an ad's claimed keywords against the ATS PDFs.
+- `brain.example/`: template vault (copy to `brain/`, which is gitignored).
+- `.claude/skills/cv-da-annuncio/`: the agent skill driving the whole workflow.
 - `assets/content_example.json`: public JSON template.
 - `src/models.py`: CV data structures.
 - `src/loader.py`: JSON loading and model hydration.

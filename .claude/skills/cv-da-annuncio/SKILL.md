@@ -1,0 +1,134 @@
+---
+name: cv-da-annuncio
+description: Tailor the CV to a specific job ad using the brain/ vault as the source of truth, then generate the PDFs. Use when the user pastes a job ad or asks for a CV for a company or role - "fammi il CV per questo annuncio", "candidatura", "adatta il CV", "mi candido a", "job ad", "tailor my CV", "apply to this role" - and when updating an existing profile after a change to the vault.
+---
+
+# CV from a job ad
+
+`brain/` is the source of truth about this person's career. `assets/content*.json`
+and `translations/*.json` are **output**. A fact is written once, in the vault.
+
+This skill owns the *procedure* and the *repo mechanics*. It does not restate the
+rules - those live in the vault and are read from there at the step that needs
+them. If you discover a new constraint while working, write it in `brain/Home.md`,
+not here.
+
+If `brain/` does not exist yet, stop and say so: copy `brain.example/` to
+`brain/` and fill it in first. Without the vault there is no source of truth, and
+authoring CV content straight into the JSON is exactly what this system exists to
+prevent.
+
+## Which note to read at which step
+
+| Step | Read first |
+|---|---|
+| Judging a keyword, choosing how to spell it | `brain/Skills/_Index.md` (the alias table) |
+| Any number that goes in the CV | `brain/Metrics.md` |
+| Deciding something is missing | `brain/Gaps.md`, then the actual repos |
+| What a profile is made of | `brain/Profiles/<name>.md` |
+| A bullet's wording | the `Achievements/` or `Projects/` note - formulations are stored verbatim |
+| Layout limits, golden rules | `brain/Home.md` |
+| Ad structure | `brain/Ads/_Template ad.md` |
+
+## Repo mechanics (the part the vault does not know)
+
+- **Two files, always together.** `assets/content_<TAG>.json` is the master copy;
+  `translations/translations_<TAG>_<lang>.json` is a **full mirror**, not a
+  string cache. Write both, in the same pass.
+- **The mirror is authoritative for its language.** `CVDataMapper.from_json_dict`
+  rebuilds `work_experience`, `education` and `personal_projects` from the mirror
+  by index. An entry missing there does not fall back - it vanishes from the
+  translated PDF.
+- **Write the mirror from the vault, not through the translator.** If the vault
+  is written in the target language, the stored formulation *is* that text.
+  Never delete the mirror to let the pipeline regenerate it: `generatecv.py`
+  then blocks on `input()` and the run hangs.
+- **Skill lists are never translated** (`frontend_skills`, `mobile_skills`,
+  `backend_skills`, `name`, project titles, links). They stay as written.
+- **The three skill slots are positional, not categories.** `frontend_skills` is
+  whatever the profile leads with - it owns the section title and gets the accent
+  pills. Set the visible labels in `headers`.
+- **Build with `scripts/build.sh <TAG>`**, never with bare `generatecv.py`. It
+  checks the two files against each other, builds every variant, and exits 1 on
+  any `[WARNING]`. A clipped CV otherwise prints "PDF Generated Successfully".
+  `LANGS="en it"` selects the languages.
+- It also prints `[SPACE]` lines with the room left in each column. Read them
+  before proposing to add anything: 2 mm left means no new bullet fits.
+- **Verify the keyword table against the artifact**, not against the vault:
+  `python scripts/check_keywords.py brain/Ads/<company>.md <TAG>` extracts
+  the text of the ATS PDFs and reports which claimed keywords are really there.
+  A row describing a capability rather than a searchable string is marked
+  `sì (concetto)` in the note's last column and is listed, not matched.
+- One page is a hard limit for the designed layout (auto page break is off).
+  The ATS variant running to two pages is correct.
+
+## Procedure
+
+1. **Get the full text of the ad.** If given a URL, try to read it. If what comes
+   back is partial, behind a login, or visibly truncated, stop and ask for the
+   text. Never work from a summary: the keyword table depends on exact strings.
+2. **Create `brain/Ads/<company>.md`** from the template and paste the raw
+   text first, before any analysis, so the analysis stays checkable against it.
+3. **Extract the keyword table.** Every acronym goes through the alias table.
+4. **Verify every ❌ and 🟡 against the real code** - `Projects/`, `Skills/`,
+   `Achievements/` first, then GitHub (`gh repo list`, grep the repos) before
+   writing anything into `Gaps.md`. If a `Projects/` note's
+   `sincronizzato:` date is older than ~3 months, resync before trusting it.
+   This step exists because skipping it once produced a wrong analysis of a whole
+   ad: the CV is not the measure of what this person can do, the repos are.
+5. **Pick the starting profile** and select achievements by keyword coverage, not
+   chronology. Order them the same way.
+6. **CHECKPOINT 1 - stop and present**, before writing a single line of JSON:
+   the keyword table, the chosen achievements and their order, what is cut to
+   make room, the honest gap to declare, and a list of `number → row in
+   Metrics.md` for every figure that will appear. A number without its row does
+   not go in. Wait for the answer.
+7. **New wording goes in the vault first.** If no stored formulation fits, add it
+   to the achievement's note under "Formulations", labelled with the profile it
+   serves, then use it. Never author a bullet straight into the JSON.
+8. **Write the pair.** Copy the profile's JSON to `assets/content_<COMPANY>.json`,
+   apply the deltas, write the translation mirror to match.
+9. **Run `scripts/build.sh <COMPANY>`.** On exit 1, cut and rerun - see below.
+   Then run `check_keywords.py` against the ad's note: a keyword the note claims
+   but the PDF does not contain is an inconsistency, and inconsistencies get
+   resolved, not chosen - either the exact string goes in the CV, or the claim
+   comes out of the note.
+10. **Close the loop:** promote to the profile (below), record real gaps in
+    `brain/Gaps.md`, add the row to `brain/Ads/_Index.md` with
+    `esito: da candidare`, and note interview prep in the ad's note.
+11. **CHECKPOINT 2 - deliver:** the PDFs, the honest gap to say out loud at
+    the interview, the gaps that emerged. This is a handover, not an approval.
+
+## Cutting rule
+
+One page is fixed, and a wrapped line costs ~4.5 mm. When `build.sh` reports an
+overflow: drop the lowest-coverage sidebar pill first - a pill is not a fact -
+and only then the bullet covering the fewest of this ad's keywords, oldest first
+on a tie. Rewriting shorter is allowed, but a reworded bullet goes through the
+vault like any other (step 7).
+
+## Promotion rule
+
+The profile always reflects the state of the art, so after every candidacy:
+
+- **Form rises to the profile**: a better formulation, a newly found achievement,
+  a skill promoted with its evidence, a sharper title. True regardless of who
+  reads the CV.
+- **Order stays in the instance**: which achievements are in, which are out, in
+  what sequence, which keywords are chased. Driven by this ad only.
+
+Worked example: for an ad that asked for ERP integrations, re-enabling the ERP
+achievement is *order* - the next ad will not ask for it. Putting a newly
+finished AI degree first is *form* - it holds for any AI role.
+
+Update `brain/Profiles/<name>.md` with what rose. Leave the rest in the ad's note.
+
+## Failure modes to avoid
+
+- Editing a JSON without its mirror. The translated PDF goes stale, or loses an entry.
+- Trusting `brain/Gaps.md` over the repos.
+- Writing a number not in `brain/Metrics.md`. Precision counts too: installs,
+  active users and downloads are three different claims.
+- Claiming a skill whose `Skills/` note links no evidence.
+- Blurring hobby and profession. A language used for fun is written as such.
+- Copying a vault rule into this file instead of reading it from the vault.
