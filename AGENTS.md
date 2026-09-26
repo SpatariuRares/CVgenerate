@@ -29,10 +29,19 @@ Use `snake_case` for functions, variables, and module-level constants. Use `Pasc
 
 No automated test suite is present yet. When adding tests, place them under `tests/` and use `pytest` conventions: files named `test_*.py`, functions named `test_*`.
 
-What exists instead are two checks, both run by `scripts/build.sh`:
+What exists instead are four checks. Two are run by `scripts/build.sh`:
 
 - `check_shape.py` compares a content JSON against a translation mirror. The translated CV is rebuilt from the mirror by index, so an entry missing there is dropped from the PDF rather than falling back to English.
 - the renderer's own `[WARNING]` lines, which `build.sh` turns into a non-zero exit. It also prints `[SPACE]` with the millimetres left in each column — worth reading before adding a bullet, not only after one overflows.
+
+Two enforce the golden rules of the vault and are run by the `controlla-vault` skill, or by hand:
+
+```bash
+python scripts/check_numbers.py      # rule 1: every figure is in the metrics table
+python scripts/check_evidence.py     # rule 2: every skill has an evidence
+```
+
+`check_numbers.py` fails on an invented figure and on an inflated one ("over 4" against a row that says exactly 4); an understatement is reported, not failed. `check_evidence.py` fails on a dead wikilink, on a `Skills/` note linking no achievement and no project, and on a skill string in a CV that no note, alias or registry row knows about. Both read `brain/` when it exists and `brain.example/` otherwise, and accept either the English or the Italian note names. Neither is fixed by editing the script: the fix is a decision, and decisions live in the vault.
 
 PDFs are deterministic: the creation date follows the content file's modification time, so rebuilding unchanged content yields byte-identical output. Set `SOURCE_DATE_EPOCH` to override.
 

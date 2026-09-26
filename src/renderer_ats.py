@@ -165,13 +165,13 @@ class ATSCV(ModernCV):
 
     def render_skills(self, data: CVData) -> None:
         groups = [
-            ("", data.frontend_skills),
-            (data.header_mobile, data.mobile_skills),
-            (data.header_backend, data.backend_skills),
+            ("", data.skills_primary),
+            (data.header_secondary, data.skills_secondary),
+            (data.header_tertiary, data.skills_tertiary),
         ]
         if not any(values for _, values in groups):
             return
-        self.section_heading(data.header_tech)
+        self.section_heading(data.header_primary)
         for label, values in groups:
             self.labelled_list(label, values)
 

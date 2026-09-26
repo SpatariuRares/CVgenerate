@@ -43,9 +43,9 @@ prevent.
   is written in the target language, the stored formulation *is* that text.
   Never delete the mirror to let the pipeline regenerate it: `generatecv.py`
   then blocks on `input()` and the run hangs.
-- **Skill lists are never translated** (`frontend_skills`, `mobile_skills`,
-  `backend_skills`, `name`, project titles, links). They stay as written.
-- **The three skill slots are positional, not categories.** `frontend_skills` is
+- **Skill lists are never translated** (`skills_primary`, `skills_secondary`,
+  `skills_tertiary`, `name`, project titles, links). They stay as written.
+- **The three skill slots are positional, not categories.** `skills_primary` is
   whatever the profile leads with - it owns the section title and gets the accent
   pills. Set the visible labels in `headers`.
 - **Build with `scripts/build.sh <TAG>`**, never with bare `generatecv.py`. It
@@ -70,12 +70,13 @@ prevent.
 2. **Create `brain/Ads/<company>.md`** from the template and paste the raw
    text first, before any analysis, so the analysis stays checkable against it.
 3. **Extract the keyword table.** Every acronym goes through the alias table.
-4. **Verify every ❌ and 🟡 against the real code** - `Projects/`, `Skills/`,
-   `Achievements/` first, then GitHub (`gh repo list`, grep the repos) before
-   writing anything into `Gaps.md`. If a `Projects/` note's
-   `sincronizzato:` date is older than ~3 months, resync before trusting it.
-   This step exists because skipping it once produced a wrong analysis of a whole
-   ad: the CV is not the measure of what this person can do, the repos are.
+4. **Verify every ❌ and 🟡 against the real code** - this is the
+   `evidenze-da-repo` skill, which owns the procedure: alias table first, then
+   the repos (private included), then the vault gets the verdict. Do not write
+   into `Gaps.md` from here. If a `Projects/` note's `sincronizzato:` date is
+   older than ~3 months, that skill resyncs it.
+   The CV is not the measure of what this person can do - the repos are.
+
 5. **Pick the starting profile** and select achievements by keyword coverage, not
    chronology. Order them the same way.
 6. **CHECKPOINT 1 - stop and present**, before writing a single line of JSON:
@@ -88,7 +89,10 @@ prevent.
    serves, then use it. Never author a bullet straight into the JSON.
 8. **Write the pair.** Copy the profile's JSON to `assets/content_<COMPANY>.json`,
    apply the deltas, write the translation mirror to match.
-9. **Run `scripts/build.sh <COMPANY>`.** On exit 1, cut and rerun - see below.
+9. **Audit, then build.** `controlla-vault` first - it checks every figure
+   against the metrics table and every skill against its evidence, which is
+   cheaper before the PDFs exist than after. Then
+   **`scripts/build.sh <TAG>`**; on exit 1, cut and rerun - see below.
    Then run `check_keywords.py` against the ad's note: a keyword the note claims
    but the PDF does not contain is an inconsistency, and inconsistencies get
    resolved, not chosen - either the exact string goes in the CV, or the claim

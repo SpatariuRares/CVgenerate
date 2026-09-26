@@ -89,8 +89,8 @@ class ModernCV(FPDF):
         self.set_author(data.name)
         self.set_subject(data.title)
         self.set_keywords(", ".join(
-            data.frontend_skills + data.mobile_skills
-            + data.backend_skills + data.soft_skills))
+            data.skills_primary + data.skills_secondary
+            + data.skills_tertiary + data.soft_skills))
         self.set_creator("CVgenerate")
         self.set_creation_date(pdf_creation_date(source_file))
 
@@ -297,21 +297,21 @@ class ModernCV(FPDF):
         self.ln(3)
 
         # Skills (Pills)
-        self.section_title(data.header_tech, x, True)
-        new_y = self.render_skill_pills(x, self.get_y(), w, data.frontend_skills,
+        self.section_title(data.header_primary, x, True)
+        new_y = self.render_skill_pills(x, self.get_y(), w, data.skills_primary,
                                         highlight=True)
         self.set_y(new_y)
 
         self.set_x(x)
         self.set_font('Arial', 'B', 9)
-        self.cell(w, 5, self.sanitize_text(data.header_mobile), 0, 1)
-        new_y = self.render_skill_pills(x, self.get_y(), w, data.mobile_skills)
+        self.cell(w, 5, self.sanitize_text(data.header_secondary), 0, 1)
+        new_y = self.render_skill_pills(x, self.get_y(), w, data.skills_secondary)
         self.set_y(new_y)
         
         self.set_x(x)
         self.set_font('Arial', 'B', 9)
-        self.cell(w, 5, self.sanitize_text(data.header_backend), 0, 1)
-        new_y = self.render_skill_pills(x, self.get_y(), w, data.backend_skills)
+        self.cell(w, 5, self.sanitize_text(data.header_tertiary), 0, 1)
+        new_y = self.render_skill_pills(x, self.get_y(), w, data.skills_tertiary)
         self.set_y(new_y)
         self.ln(2)
 

@@ -30,9 +30,9 @@ class CVDataMapper:
             
             "headers": {
                 "header_contact": _t(data.header_contact),
-                "header_tech": _t(data.header_tech),
-                "header_mobile": _t(data.header_mobile),
-                "header_backend": _t(data.header_backend),
+                "header_primary": _t(data.header_primary),
+                "header_secondary": _t(data.header_secondary),
+                "header_tertiary": _t(data.header_tertiary),
                 "header_soft": _t(data.header_soft),
                 "header_lang": _t(data.header_lang),
                 "header_edu": _t(data.header_edu),
@@ -117,9 +117,9 @@ class CVDataMapper:
             personal_projects=new_projects,
             
             header_contact=headers.get("header_contact", data.header_contact),
-            header_tech=headers.get("header_tech", data.header_tech),
-            header_mobile=headers.get("header_mobile", data.header_mobile),
-            header_backend=headers.get("header_backend", data.header_backend),
+            header_primary=headers.get("header_primary", data.header_primary),
+            header_secondary=headers.get("header_secondary", data.header_secondary),
+            header_tertiary=headers.get("header_tertiary", data.header_tertiary),
             header_soft=headers.get("header_soft", data.header_soft),
             header_lang=headers.get("header_lang", data.header_lang),
             header_edu=headers.get("header_edu", data.header_edu),

@@ -144,6 +144,33 @@ neither restates the other — described in two places, they would drift apart.
 None of this is required: `generatecv.py` works perfectly well on a
 hand-written `assets/content.json`.
 
+### The checks
+
+`scripts/build.sh` runs two of them for you. Two more read the vault and the
+generated CVs, and exist because the vault's own rules were otherwise checked by
+eye:
+
+```bash
+python scripts/check_numbers.py      # every figure in a CV is in the metrics table
+python scripts/check_evidence.py     # every declared skill has an evidence
+```
+
+`check_numbers.py` reports an invented figure and an inflated one - `over 4`
+against a row that reads exactly `4` - while an understatement is allowed.
+`check_evidence.py` reports dead wikilinks, skill notes that link no achievement
+and no project, and skill strings in a CV that the vault has never heard of.
+Both work against `brain/` when you have one and `brain.example/` otherwise.
+
+### Skill slots
+
+`skills_primary`, `skills_secondary` and `skills_tertiary` are **positions, not
+categories**: the first group owns the section title and gets the accent pills,
+so put in it whatever that CV should lead with. The visible labels come from
+`headers` (`header_primary`, `header_secondary`, `header_tertiary`), which is why
+the same slot can be a backend stack on one CV and an AI stack on another. They
+were named `frontend_skills` / `mobile_skills` / `backend_skills` until the
+names started describing the wrong thing.
+
 ## Project Structure
 
 - `generatecv.py`: command-line entry point.
@@ -152,6 +179,8 @@ hand-written `assets/content.json`.
 - `scripts/check_keywords.py`: checks an ad's claimed keywords against the ATS PDFs.
 - `brain.example/`: template vault (copy to `brain/`, which is gitignored).
 - `.claude/skills/cv-da-annuncio/`: the agent skill driving the whole workflow.
+- `.claude/skills/evidenze-da-repo/`: checks the repositories before a gap is declared.
+- `.claude/skills/controlla-vault/`: audits the vault against its own golden rules.
 - `assets/content_example.json`: public JSON template.
 - `src/models.py`: CV data structures.
 - `src/loader.py`: JSON loading and model hydration.

@@ -19,14 +19,14 @@ The `title` field of the CV, and the summary underneath it.
 ## The three skill slots
 
 The renderer's three skill lists are **positional, not categories**:
-`frontend_skills` is whatever this profile leads with — it owns the section
+`skills_primary` is whatever this profile leads with — it owns the section
 title and gets the accent pills. Set the visible labels in `headers`.
 
 | Slot | This profile puts | Visible label |
 |---|---|---|
-| `frontend_skills` | | |
-| `mobile_skills` | | |
-| `backend_skills` | | |
+| `skills_primary` | | |
+| `skills_secondary` | | |
+| `skills_tertiary` | | |
 
 ## Achievements, in order
 

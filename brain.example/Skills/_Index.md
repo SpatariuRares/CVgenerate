@@ -37,3 +37,30 @@ They have less direct evidence but still show up in CVs. List them here.
 
 If one becomes central to an application, promote it to a note with its
 evidence — or take it out of the CV. See golden rule 2 in [[Home]].
+
+## Registry — skills without a note of their own
+
+A group of keywords can share one table instead of getting a note each: nine
+notes for a body of evidence that lives in three projects is bookkeeping, not
+clarity. What matters is that **the evidence sits next to the name**, which is
+what golden rule 2 actually asks for.
+
+`scripts/check_evidence.py` reads this table: a skill string in a CV that is
+neither a note, nor an alias, nor a row here makes the check fail.
+
+| Write this in the CV | Evidence |
+|---|---|
+| `Example keyword` | [[Projects/...]] (the file or module that proves it) |
+
+## Registry — declared without evidence
+
+A pill may stay in a CV with nothing behind it, but only as an **explicit
+choice**, written here with its date. This is not a loophole around golden rule 2:
+it is the difference between "I decided this" and "I never noticed".
+
+| Write this in the CV | Why it stays |
+|---|---|
+| `Example soft skill` | decided on YYYY-MM-DD: no achievement demonstrates it, and it is the first thing to cut when space runs out |
+
+Never move a skill here to silence the check when the evidence column would be
+empty *and* you have not decided anything: that is the case the check exists for.

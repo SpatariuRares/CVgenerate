@@ -11,4 +11,9 @@ procedure, the two files that must always be written together, and
 `scripts/build.sh`, which is the only supported way to generate the PDFs
 (`generatecv.py` reports a clipped CV with a `print()` and exits 0).
 
+Two skills serve it and stand on their own: `evidenze-da-repo` looks at the
+actual repositories before anything is called a gap, and `controlla-vault`
+checks the vault and the generated CVs against the golden rules in
+`brain/Home.md`. Neither writes a PDF.
+
 Python code conventions are in `AGENTS.md`.

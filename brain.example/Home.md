@@ -79,6 +79,10 @@ breaks silently.
 These no longer need checking by eye: `scripts/build.sh <TAG>` exits non-zero if
 the content overflows or if the translation mirror does not match.
 
+Golden rules 1 and 2 are not checked by eye either:
+`scripts/check_numbers.py` refuses a figure that is not in [[Metrics]], and
+`scripts/check_evidence.py` a skill with no evidence or a dead wikilink.
+
 ## Golden rules
 
 1. **Never invent a metric.** If a number is not in [[Metrics]] with its source,

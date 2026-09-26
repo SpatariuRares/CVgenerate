@@ -20,9 +20,9 @@ class CVData:
     name: str
     title: str
     contacts: List[str]
-    frontend_skills: List[str]
-    mobile_skills: List[str]
-    backend_skills: List[str]
+    skills_primary: List[str]
+    skills_secondary: List[str]
+    skills_tertiary: List[str]
     soft_skills: List[str]
     languages: List[str]
     education: List[Tuple[str, str, str]]
@@ -38,9 +38,9 @@ class CVData:
     
     # Section Headers (Translatable)
     header_contact: str = "CONTACT"
-    header_tech: str = "CORE TECH"
-    header_mobile: str = "Mobile"
-    header_backend: str = "Backend & Tools"
+    header_primary: str = "TECHNICAL SKILLS"
+    header_secondary: str = "SECONDARY SKILLS"
+    header_tertiary: str = "TOOLS"
     header_soft: str = "SOFT SKILLS"
     header_lang: str = "LANGUAGES"
     header_edu: str = "EDUCATION"

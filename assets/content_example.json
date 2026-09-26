@@ -9,15 +9,15 @@
         "linkedin.com/in/username",
         "github.com/username"
     ],
-    "frontend_skills": [
+    "skills_primary": [
         "Skill 1",
         "Skill 2"
     ],
-    "mobile_skills": [
+    "skills_secondary": [
         "Skill 1",
         "Skill 2"
     ],
-    "backend_skills": [
+    "skills_tertiary": [
         "Skill 1",
         "Skill 2"
     ],
