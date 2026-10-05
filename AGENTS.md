@@ -4,9 +4,9 @@
 
 - `generatecv.py` is the command-line entry point; `scripts/build.sh` is the supported way to run it.
 - `src/` contains application modules for models, loading, mapping, translation, LLM helpers, configuration, prompts, and PDF rendering. Two renderers live there: `renderer.py` (designed, two columns) and `renderer_ats.py` (single column, parser-friendly).
-- `scripts/` holds the build wrapper and `check_shape.py`.
+- `scripts/` holds the build wrapper and the four checks (`check_shape.py`, `check_keywords.py`, `check_numbers.py`, `check_evidence.py`).
 - `assets/` holds the content JSON per profile, plus `content_example.json` and `photos/`.
-- `translations/` and `output/` are generated working directories.
+- `translations/` and `output/` are generated working directories. `output/<TAG>/` holds the PDFs of one profile or application as `<Name>_CV_<LANG>[_ATS].pdf`; the untagged profile is `output/base/`.
 - **Only `content_example.json` is tracked.** Real CV content, photos, translation mirrors, generated PDFs, `.venv/`, `__pycache__/`, `.env` and `.DS_Store` all stay out of git: this repository is the generator, not anyone's CV.
 
 ## Build, Test, and Development Commands
@@ -40,6 +40,14 @@ Two enforce the golden rules of the vault and are run by the `controlla-vault` s
 python scripts/check_numbers.py      # rule 1: every figure is in the metrics table
 python scripts/check_evidence.py     # rule 2: every skill has an evidence
 ```
+
+For a tailored CV there is a fifth, run by hand:
+
+```bash
+python scripts/check_keywords.py brain/Ads/<company>.md <TAG>
+```
+
+It extracts the text of the ATS PDFs and verifies that the keywords the ad's note claims are genuinely in the file a parser reads.
 
 `check_numbers.py` fails on an invented figure and on an inflated one ("over 4" against a row that says exactly 4); an understatement is reported, not failed. `check_evidence.py` fails on a dead wikilink, on a `Skills/` note linking no achievement and no project, and on a skill string in a CV that no note, alias or registry row knows about. Both read `brain/` when it exists and `brain.example/` otherwise, and accept either the English or the Italian note names. Neither is fixed by editing the script: the fix is a decision, and decisions live in the vault.
 

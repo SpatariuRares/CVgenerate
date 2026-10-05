@@ -23,9 +23,13 @@ update by telling it — nothing is chased here, this is not a CRM.
 
 ## A note on tags
 
-The tag ends up in the filename you send: `content_ACME.json` produces
-`Your_Name_CV_ACME_IT_ATS.pdf`. The recruiter reads it. That is fine — it shows
-a tailored CV — but it also means **sending the wrong file is visible**. Check
-the name before attaching it.
+The tag is the name of the **folder**, not of the file: `content_ACME.json`
+produces `output/ACME/Your_Name_CV_IT_ATS.pdf`, and the untagged profile goes to
+`output/base/`. The file names inside every folder are the same.
+
+That keeps the tag away from the recruiter, and it moves the risk: every CV is
+called the same, so sending the wrong one no longer shows in the name — only in
+the content, which is too late. **Check which folder you attach from**, not what
+the file is called.
 
 One tag per company, not per profile.

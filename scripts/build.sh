@@ -82,6 +82,6 @@ grep -h "\[PHOTO\] Shrunk" "$LOG" | sort -u
 grep -h "\[SPACE\]" "$LOG" | sort -u
 
 if [ "$STATUS" -eq 0 ]; then
-  echo "[BUILD] OK - profile '${TAG:-base}' built for [$LANGS], no warnings."
+  echo "[BUILD] OK - profile '${TAG:-base}' built for [$LANGS] in output/${TAG:-base}/, no warnings."
 fi
 exit "$STATUS"

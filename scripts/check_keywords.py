@@ -77,19 +77,19 @@ def variants(keyword):
 
 def main(note, tag):
     note_path = Path(note)
-    suffix = f"_{tag}" if tag else ""
-
-    # The PDFs are named after the CV's own `name` field, so they are found by
-    # shape rather than spelled out: every language built for this tag counts,
-    # since which one a portal reads is not up to us.
-    pattern = re.compile(rf"_CV{re.escape(suffix)}_([A-Z]{{2}})_ATS\.pdf$")
+    # One folder per tag, the CV's own `name` in the file: see
+    # pdf_output_path() in src/config.py. The PDFs are found by shape rather
+    # than spelled out: every language built for this tag counts, since which
+    # one a portal reads is not up to us.
+    folder = ROOT / "output" / (tag or "base")
+    pattern = re.compile(r"_CV_([A-Z]{2})_ATS\.pdf$")
     pdfs = {}
-    for path in sorted((ROOT / "output").glob(f"*_CV{suffix}_*_ATS.pdf")):
+    for path in sorted(folder.glob("*_CV_*_ATS.pdf")):
         found = pattern.search(path.name)
         if found:
             pdfs[found.group(1)] = path
     if not pdfs:
-        print(f"[KEYWORDS] No ATS PDF for tag '{tag or 'base'}' in output/ - "
+        print(f"[KEYWORDS] No ATS PDF in {folder.relative_to(ROOT)}/ - "
               f"run scripts/build.sh {tag} first.")
         return 2
     texts = {lang: pdf_text(path) for lang, path in pdfs.items()}

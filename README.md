@@ -59,6 +59,22 @@ For a photo, drop a `.jpg`, `.jpeg`, `.png` or `.webp` into `assets/photos/`
 (any aspect ratio: it is cropped to cover the circle). Point the `photo` field
 at a specific file to override the auto-detection, or leave it empty.
 
+The photo shares the sidebar's vertical budget with the text, so its size is
+computed per run rather than fixed:
+
+- `photo_diameter` (default 30 mm) is the *preferred* size, never exceeded.
+- Before drawing, the sidebar sections are measured and the circle is shrunk to
+  whatever still clears the privacy notice at the bottom of the page. You get a
+  `[PHOTO] Shrunk to N mm` line when that happens.
+- It never shrinks below `photo_min_diameter` (18 mm). If the text alone does not
+  fit even then, the CV is rendered anyway with a
+  `[WARNING] Sidebar content overflows` message - trim a sidebar entry (a contact
+  or language line costs ~5 mm).
+
+Longer translations therefore shrink the photo instead of pushing text off the
+page. To change that trade-off, edit `fit_photo_diameter()` and
+`handle_sidebar_overflow()` in `src/renderer.py`.
+
 ## Usage
 
 ```bash
@@ -69,7 +85,9 @@ python generatecv.py --lang en --no-photo                   # skip the photo
 python generatecv.py --lang en --content assets/content_FE.json
 ```
 
-Generated PDFs land in `output/` as `<NAME>_CV[_<PROFILE>]_<LANG>[_ATS].pdf`.
+Generated PDFs land in one folder per profile, `output/<PROFILE>/<NAME>_CV_<LANG>[_ATS].pdf`;
+the untagged `assets/content.json` goes to `output/base/`. The folder says which
+CV it is, so the profile tag never ends up in the file name a recruiter reads.
 
 Or build every variant at once, failing if any of them is clipped:
 
@@ -177,6 +195,8 @@ names started describing the wrong thing.
 - `scripts/build.sh`: builds every variant and fails on a clipped layout.
 - `scripts/check_shape.py`: compares a content file with its translation mirror.
 - `scripts/check_keywords.py`: checks an ad's claimed keywords against the ATS PDFs.
+- `scripts/check_numbers.py`: every figure in a CV is in the vault's metrics table.
+- `scripts/check_evidence.py`: every declared skill has an evidence in the vault.
 - `brain.example/`: template vault (copy to `brain/`, which is gitignored).
 - `.claude/skills/cv-da-annuncio/`: the agent skill driving the whole workflow.
 - `.claude/skills/evidenze-da-repo/`: checks the repositories before a gap is declared.

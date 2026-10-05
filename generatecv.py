@@ -1,20 +1,14 @@
 import argparse
 import os
-import re
 import sys
 
 from src.loader import load_content_from_json
 from src.renderer import ModernCV
 from src.renderer_ats import ATSCV
-from src.config import (DEFAULT_CONTENT_FILE, PDF_OUTPUT_DIR,
-                        content_profile, translation_path)
+from src.config import (DEFAULT_CONTENT_FILE, content_profile,
+                        pdf_output_path, translation_path)
 from src.translation import generate_translation_json, apply_translation_json
 from src.photo import resolve_photo_path
-
-
-def slugify_filename(value: str, fallback: str = "cv") -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_")
-    return cleaned or fallback
 
 
 def generate_cv_pdf(lang='en', photo=None, no_photo=False, interactive=True,
@@ -76,12 +70,8 @@ def generate_cv_pdf(lang='en', photo=None, no_photo=False, interactive=True,
         pdf.render_sidebar(final_data, photo_path)
         pdf.render_main_column(final_data)
 
-    os.makedirs(PDF_OUTPUT_DIR, exist_ok=True)
-    suffix = f'_{profile}' if profile else ''
-    variant = '_ATS' if ats else ''
-    output_filename = os.path.join(
-        PDF_OUTPUT_DIR,
-        f'{slugify_filename(final_data.name)}_CV{suffix}_{lang.upper()}{variant}.pdf')
+    output_filename = pdf_output_path(profile, final_data.name, lang, ats)
+    os.makedirs(os.path.dirname(output_filename), exist_ok=True)
     pdf.output(output_filename)
     print(f"PDF Generated Successfully: {output_filename}")
 

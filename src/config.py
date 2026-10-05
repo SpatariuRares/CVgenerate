@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Tuple
 import os
+import re
 import time
 
 # Load .env before anything reads the environment, so a value set there behaves
@@ -125,6 +126,28 @@ def pdf_creation_date(source_file: str = "") -> datetime:
 
 
 PDF_OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'output')
+
+# One folder per profile or application, the person's name in the file. The
+# folder carries which CV it is ('output/ACME/'), the file name does not - so
+# `output/` stays readable as the list of who got what, and the tag never
+# reaches the recruiter.
+PDF_BASE_PROFILE_DIR = 'base'
+
+
+def slugify_filename(value: str, fallback: str = "cv") -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_")
+    return cleaned or fallback
+
+
+def pdf_output_path(profile: str, name: str, lang: str, ats: bool = False) -> str:
+    """Where a rendered CV goes: output/<profile>/<Name>_CV_<LANG>[_ATS].pdf
+
+    `assets/content.json`      -> profile ""     -> output/base/...
+    `assets/content_ACME.json` -> profile "ACME" -> output/ACME/...
+    """
+    variant = '_ATS' if ats else ''
+    return os.path.join(PDF_OUTPUT_DIR, profile or PDF_BASE_PROFILE_DIR,
+                        f'{slugify_filename(name)}_CV_{lang.upper()}{variant}.pdf')
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(__file__))
 PHOTO_DIR = os.path.join(PROJECT_ROOT, 'assets', 'photos')

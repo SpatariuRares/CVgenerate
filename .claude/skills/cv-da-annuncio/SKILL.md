@@ -48,6 +48,10 @@ prevent.
 - **The three skill slots are positional, not categories.** `skills_primary` is
   whatever the profile leads with - it owns the section title and gets the accent
   pills. Set the visible labels in `headers`.
+- **The PDFs land in `output/<TAG>/`** as `<Name>_CV_<LANG>[_ATS].pdf`; the
+  untagged profile is `output/base/`. Anything else written for that
+  application - a cover letter, the text for a form - goes in the same folder.
+  The tag is the folder, never the file name.
 - **Build with `scripts/build.sh <TAG>`**, never with bare `generatecv.py`. It
   checks the two files against each other, builds every variant, and exits 1 on
   any `[WARNING]`. A clipped CV otherwise prints "PDF Generated Successfully".
