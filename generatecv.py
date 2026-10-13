@@ -1,95 +1,62 @@
+"""Build the CV PDFs of one profile. `scripts/build.sh` is a thin wrapper around this.
+
+    python generatecv.py                    # assets/content.json      -> output/base/
+    python generatecv.py ACME             # assets/content_ACME.json -> output/ACME/
+    python generatecv.py AI --lang en       # only the English pair
+    python generatecv.py --content assets/content_FE.json --lang it --ats   # one variant
+    python generatecv.py ACME --translate it    # draft a mirror to review, then build
+
+Exits 1 when a mirror is missing or has drifted from its content file, or when
+any layout clipped its content - see `src/build.py`. `--translate` is the only
+thing that ever translates, and it builds nothing: see `src/translation.py`.
+"""
+
 import argparse
-import os
 import sys
 
-from src.loader import load_content_from_json
-from src.renderer import ModernCV
-from src.renderer_ats import ATSCV
-from src.config import (DEFAULT_CONTENT_FILE, content_profile,
-                        pdf_output_path, translation_path)
-from src.translation import generate_translation_json, apply_translation_json
-from src.photo import resolve_photo_path
+from src.build import LANGS, build
+from src.profile import Profile
 
 
-def generate_cv_pdf(lang='en', photo=None, no_photo=False, interactive=True,
-                    content_file=DEFAULT_CONTENT_FILE, ats=False):
-    # Prepare Data
-    profile = content_profile(content_file)
-    try:
-        content = load_content_from_json(content_file)
-    except FileNotFoundError as exc:
-        print(exc)
-        print("Create it from the public template first:")
-        print("  cp assets/content_example.json assets/content.json")
-        print(r"  Copy-Item assets\content_example.json assets\content.json  (Windows)")
-        sys.exit(1)
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Build the CV PDFs of one profile.")
+    parser.add_argument("tag", nargs="?", default="",
+                        help="Profile tag: ACME builds assets/content_ACME.json. "
+                             "Omit it for assets/content.json")
+    parser.add_argument("--content", default=None,
+                        help="Content file to build from, instead of a tag")
+    parser.add_argument("--lang", nargs="+", default=list(LANGS),
+                        help=f"Languages to build (default: {' '.join(LANGS)})")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--ats", action="store_true",
+                         help="Only the single-column, parser-friendly layout")
+    variant.add_argument("--designed", action="store_true",
+                         help="Only the designed two-column layout")
+    parser.add_argument("--photo", default=None,
+                        help='Profile photo, overriding the "photo" field of the content file')
+    parser.add_argument("--no-photo", action="store_true",
+                        help="Build the designed layout without a photo")
+    parser.add_argument("--translate", metavar="LANG", default=None,
+                        help="Draft the mirror for LANG by machine translation and stop, "
+                             "so it can be reviewed before the first build")
+    args = parser.parse_args(argv)
 
-    print(f"Preparing CV data for language: {lang}"
-          f"{f' (profile: {profile})' if profile else ''}...")
-
-    if lang == 'en':
-        final_data = content
-    else:
-        # Check for matching translation file
-        json_filename = translation_path(lang, profile)
-
-        if not os.path.exists(json_filename):
-            print(f"No existing translation found for '{lang}'. Generating now...")
-            create_file = generate_translation_json(content, lang, profile)
-            print(f"\n[IMPORTANT] Translations saved to: {create_file}")
-            print(f"Please open this file, review the translations, and make any corrections.")
-            input("Press ENTER when you are ready to generate the PDF...")
-        else:
-            print(f"Found existing translation file: {json_filename}")
-
-        print("Applying translations...")
-        final_data = apply_translation_json(content, json_filename)
-
-    # Resolve the profile photo. If nothing is found the user is told which
-    # folder to drop the file into, and can opt out.
-    # The ATS layout never carries a photo, so nothing is resolved for it.
-    if no_photo or ats:
-        photo_path = None
-    else:
-        photo_path = resolve_photo_path(photo or content.photo, interactive=interactive)
-    if photo_path:
-        print(f"Using photo: {photo_path}")
-
-    if ats:
-        pdf = ATSCV()
-        pdf.set_document_metadata(final_data, content_file)
-        pdf.render(final_data)
-    else:
-        pdf = ModernCV()
-        pdf.set_auto_page_break(auto=False)
-        pdf.set_document_metadata(final_data, content_file)
-        pdf.add_page()
-
-        pdf.draw_background_layout()
-        pdf.render_header(final_data)
-        pdf.render_sidebar(final_data, photo_path)
-        pdf.render_main_column(final_data)
-
-    output_filename = pdf_output_path(profile, final_data.name, lang, ats)
-    os.makedirs(os.path.dirname(output_filename), exist_ok=True)
-    pdf.output(output_filename)
-    print(f"PDF Generated Successfully: {output_filename}")
+    if args.content and args.tag:
+        parser.error("give a tag or --content, not both")
+    profile = Profile.from_content(args.content) if args.content else Profile(args.tag)
+    if args.translate:
+        from src.translation import draft_translated_mirror
+        try:
+            path = draft_translated_mirror(profile, args.translate)
+        except (FileExistsError, FileNotFoundError) as exc:
+            print(f"[TRANSLATE] {exc}", file=sys.stderr)
+            return 1
+        print(f"[TRANSLATE] Draft written to {path}. Review it by hand - it is rendered as "
+              f"written - then: LANGS=\"en {args.translate}\" scripts/build.sh {args.tag}")
+        return 0
+    ats = (True,) if args.ats else (False,) if args.designed else (False, True)
+    return build(profile, langs=args.lang, ats=ats, photo=args.photo, no_photo=args.no_photo)
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Generate CV PDF in specified language')
-    parser.add_argument('--lang', type=str, default='en', help='Target language code (e.g., en, it, fr, de)')
-    parser.add_argument('--photo', type=str, default=None,
-                        help='Path to the profile photo (overrides the "photo" field in content.json)')
-    parser.add_argument('--no-photo', action='store_true',
-                        help='Generate the CV without a profile photo, without asking')
-    parser.add_argument('--ats', action='store_true',
-                        help='Render the single-column, parser-friendly layout '
-                             '(no photo, no columns) for job portals')
-    parser.add_argument('--content', type=str, default=DEFAULT_CONTENT_FILE,
-                        help='Content JSON to build the CV from '
-                             '(e.g. assets/content_FE.json for a Frontend profile)')
-    args = parser.parse_args()
-
-    generate_cv_pdf(args.lang, photo=args.photo, no_photo=args.no_photo,
-                    content_file=args.content, ats=args.ats)
+if __name__ == "__main__":
+    sys.exit(main())

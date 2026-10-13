@@ -10,7 +10,6 @@ RULES:
 1. DO NOT translate or alter these field values — they are proper nouns or identifiers:
    - "company" (employer names)
    - "school" (institution names)
-   - "title" inside "personal_projects" (project names)
    - Any URL, email, phone number, or technology name (e.g. React, Python, Docker)
 
 2. Technical and industry terms — use the standard {lang} industry convention, not a literal translation.

@@ -1,0 +1,73 @@
+from datetime import date
+
+import check_evidence
+import check_numbers
+from conftest import write
+from src.profile import Profile
+from src.vault import Vault, normalise, sections, table_rows
+
+
+def test_table_rows_skip_separators_and_keep_cells_as_written():
+    rows = table_rows(["| a | b |", "|---|:-:|", "text", "  | c |d|"])
+    assert rows == [[" a ", " b "], [" c ", "d"]]
+
+
+def test_sections_split_on_level_two_headings():
+    found = sections("# Title\nintro\n## Registro\n| x |\n## Senza nota\nA, B")
+    assert [h for h, _ in found] == ["# title", "registro", "senza nota"]
+
+
+def test_normalise():
+    assert normalise("  Spring\n  Boot ") == "spring boot"
+
+
+def vault_with(tmp_path, skill_body):
+    brain = tmp_path / "brain"
+    write(brain / "Skills" / "Go.md", skill_body)
+    write(brain / "Skills" / "Python.md", "---\nalias: [py]\n---\n[[Achievement/Thing]]")
+    write(brain / "Achievement" / "Thing.md", "Shipped [[Python]].")
+    write(brain / "Domande aperte.md", "Nothing open.")
+    write(brain / "Progetti" / "Tool.md",
+          f"---\nsincronizzato: {date.today().isoformat()}\nrepo: x\n---\n")
+    return Vault.find(tmp_path)
+
+
+def test_vault_finds_the_dialect_files(tmp_path):
+    vault = vault_with(tmp_path, "[[Achievement/Thing]]")
+    assert vault.name == "brain"
+    assert vault.projects_dir.name == "Progetti"
+    assert vault.frontmatter(vault.path / "Skills/Python.md") == {"alias": "[py]"}
+    assert vault.in_evidence_graph(vault.path / "Skills/Go.md")
+    assert not vault.in_evidence_graph(vault.path / "Domande aperte.md")
+
+
+def test_a_clean_vault_has_no_problems(tmp_path):
+    vault = vault_with(tmp_path, "[[Achievement/Thing]]")
+    assert check_evidence.audit(vault, [])[1] == []
+
+
+def test_problems_point_at_the_note_they_are_about(tmp_path):
+    vault = vault_with(tmp_path, "Mentions [[Gone]] and nothing else.")
+    _, problems = check_evidence.audit(vault, [])
+    kinds = {p.kind: p.note.name for p in problems}
+    assert kinds == {"dead link": "Go.md", "no evidence": "Go.md"}
+
+
+def test_a_skill_the_vault_never_heard_of_is_about_a_cv_not_a_note(tmp_path):
+    vault = vault_with(tmp_path, "[[Achievement/Thing]]")
+    write(tmp_path / "assets/content_T.json", {"skills_primary": ["Python", "Cobol"]})
+    _, problems = check_evidence.audit(vault, Profile.all(tmp_path))
+    assert [(p.kind, p.note) for p in problems] == [("unknown skill", None)]
+    assert "'Cobol' - declared in T" in problems[0].detail
+
+
+def test_metric_claims_read_the_first_column(tmp_path):
+    table = write(tmp_path / "Metriche.md",
+                  "| Numero | Fonte |\n|---|---|\n| 40+ | api |\n| 10.000+ | installs |\n| 6 | devs |")
+    assert check_numbers.metric_claims(table) == {40: {"+"}, 10000: {"+"}, 6: {""}}
+
+
+def test_digits_of():
+    assert check_numbers.digits_of("10.000+") == (10000, "+")
+    assert check_numbers.digits_of("80%") == (80, "%")
+    assert check_numbers.digits_of("2,5") == (2.5, "")

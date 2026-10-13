@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Tuple
 import os
-import re
 import time
 
 # Load .env before anything reads the environment, so a value set there behaves
@@ -40,6 +39,7 @@ class LayoutConfig:
     # Main column: last y (mm) the content may reach on an A4 page (297 mm).
     # Auto page breaks are off, so anything past 297 mm is dropped silently;
     # the gap between the two is the safety margin the warning fires on.
+    page_width: float = 210.0
     page_height: float = 297.0
     main_bottom_limit: float = 292.0
 
@@ -55,8 +55,18 @@ class LayoutConfig:
     photo_ring_width: float = 1.0   # mm, accent ring around the photo
     photo_focus_y: float = 0.35     # vertical crop anchor: 0=top, 0.5=center, 1=bottom
 
+@dataclass(frozen=True)
+class ATSLayoutConfig:
+    """The single-column layout for parsers (`renderer_ats.ATSCV`)."""
+    page_width: float = 210
+    side_margin: float = 18
+    bottom_margin: float = 15
+    body_size: float = 10
+    line_height: float = 4.8
+
 THEME = ColorTheme()
 LAYOUT = LayoutConfig()
+ATS_LAYOUT = ATSLayoutConfig()
 
 # Translation Settings
 #
@@ -82,28 +92,6 @@ LLM_API_KEY = (os.getenv('OPENROUTER_API_KEY')
 LLM_KEY_IS_PLACEHOLDER = LLM_API_KEY == 'ollama'
 
 
-# Paths
-TRANSLATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'translations')
-TRANSLATION_FILE_TEMPLATE = os.path.join(TRANSLATIONS_DIR, 'translations_{lang}.json')
-CONTENT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'assets')
-DEFAULT_CONTENT_FILE = os.path.join(CONTENT_DIR, 'content.json')
-
-
-def translation_path(lang: str, profile: str = "") -> str:
-    """Translation cache for a language, per content profile.
-
-    `assets/content.json`    -> profile ""   -> translations/translations_it.json
-    `assets/content_FE.json` -> profile "FE" -> translations/translations_FE_it.json
-    """
-    suffix = f"_{profile}" if profile else ""
-    return os.path.join(TRANSLATIONS_DIR, f"translations{suffix}_{lang}.json")
-
-
-def content_profile(content_file: str) -> str:
-    """Profile tag encoded in a content file name ('' for plain content.json)."""
-    stem = os.path.splitext(os.path.basename(content_file))[0]
-    return stem[len('content_'):] if stem.startswith('content_') else ""
-
 def pdf_creation_date(source_file: str = "") -> datetime:
     """Timestamp stamped into the PDF metadata.
 
@@ -125,31 +113,26 @@ def pdf_creation_date(source_file: str = "") -> datetime:
     return datetime.fromtimestamp(stamp, timezone.utc)
 
 
-PDF_OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'output')
-
-# One folder per profile or application, the person's name in the file. The
-# folder carries which CV it is ('output/ACME/'), the file name does not - so
-# `output/` stays readable as the list of who got what, and the tag never
-# reaches the recruiter.
-PDF_BASE_PROFILE_DIR = 'base'
-
-
-def slugify_filename(value: str, fallback: str = "cv") -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_")
-    return cleaned or fallback
-
-
-def pdf_output_path(profile: str, name: str, lang: str, ats: bool = False) -> str:
-    """Where a rendered CV goes: output/<profile>/<Name>_CV_<LANG>[_ATS].pdf
-
-    `assets/content.json`      -> profile ""     -> output/base/...
-    `assets/content_ACME.json` -> profile "ACME" -> output/ACME/...
-    """
-    variant = '_ATS' if ats else ''
-    return os.path.join(PDF_OUTPUT_DIR, profile or PDF_BASE_PROFILE_DIR,
-                        f'{slugify_filename(name)}_CV_{lang.upper()}{variant}.pdf')
-
 PROJECT_ROOT = os.path.dirname(os.path.dirname(__file__))
 PHOTO_DIR = os.path.join(PROJECT_ROOT, 'assets', 'photos')
 PHOTO_DEFAULT_NAME = 'photo'
 PHOTO_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.webp')
+
+# What differs between this repository and the private one it is published
+# from. Everything else in src/ and scripts/ is kept identical in both, so a
+# change ports by copying.
+#
+# The PDFs: one folder per profile (`output/ACME/`). None names each file after
+# the CV's own `name` field (`Your_Name_CV_EN.pdf`), so the tag never reaches the
+# recruiter; a string fixes the stem instead.
+PDF_STEM = None
+# What a bare build produces. Add a language once its mirror exists:
+#   LANGS="en it" scripts/build.sh
+DEFAULT_LANGS = ('en',)
+# Without a photo the designed layout is simply built without one.
+PHOTO_REQUIRED = False
+# What to do about a missing file. `{tag}` and `{lang}` are filled in.
+MISSING_CONTENT_HINT = ("Copy the template to start: "
+                        "cp assets/content_example.json assets/content.json")
+MISSING_MIRROR_HINT = ("Draft it once with `python generatecv.py {tag} --translate {lang}`, "
+                       "review it by hand, then build.")

@@ -14,12 +14,12 @@ translations with any OpenAI-compatible endpoint.
 - **Overflow warnings**: auto page breaks are off in the designed layout, so
   content past the page bottom is dropped silently. Every build reports how many
   millimetres are left (`[SPACE]`) and warns before anything is cut
-  (`[WARNING]`); `scripts/build.sh` turns that warning into an exit code.
+  (`[WARNING]`), and the build exits 1 on it.
 - **Reproducible PDFs**: the creation date follows the content file's
   modification time, not the clock, so rebuilding unchanged content produces a
   byte-identical file. `SOURCE_DATE_EPOCH` overrides it.
 - **Content profiles**: `assets/content_FE.json` builds a separate CV with its
-  own translation cache, for tailoring per role.
+  own translation mirrors, for tailoring per role.
 - **Optional profile photo**, auto-detected in `assets/photos/`, cropped to a
   circle and shrunk automatically to fit whatever the sidebar text leaves free.
 - **Clickable contacts**: emails, phone numbers and URLs stay plain text for
@@ -73,41 +73,60 @@ computed per run rather than fixed:
 
 Longer translations therefore shrink the photo instead of pushing text off the
 page. To change that trade-off, edit `fit_photo_diameter()` and
-`handle_sidebar_overflow()` in `src/renderer.py`.
+`handle_sidebar_overflow()` in `src/renderer.py`. Neither prints: they record
+into the `Fit` that `src/render.py` returns, and the build prints it.
 
 ## Usage
 
 ```bash
-python generatecv.py --lang en                              # designed layout
-python generatecv.py --lang en --ats                        # ATS layout
-python generatecv.py --lang it                              # translated
-python generatecv.py --lang en --no-photo                   # skip the photo
-python generatecv.py --lang en --content assets/content_FE.json
+scripts/build.sh                 # assets/content.json, English, both layouts
+scripts/build.sh FE              # assets/content_FE.json
+LANGS="en it" scripts/build.sh   # both languages
 ```
+
+`scripts/build.sh` is a thin wrapper around `generatecv.py`, which takes the
+same tag plus a few options:
+
+```bash
+python generatecv.py FE --lang en --ats         # one variant
+python generatecv.py --no-photo                 # designed layout without a photo
+python generatecv.py --translate it             # draft the Italian mirror (see below)
+```
+
+Every build checks each mirror against its content file first and exits 1 on a
+missing or drifted mirror, or on a clipped layout.
 
 Generated PDFs land in one folder per profile, `output/<PROFILE>/<NAME>_CV_<LANG>[_ATS].pdf`;
 the untagged `assets/content.json` goes to `output/base/`. The folder says which
 CV it is, so the profile tag never ends up in the file name a recruiter reads.
 
-Or build every variant at once, failing if any of them is clipped:
+A language other than English is rendered from a **mirror**,
+`translations/translations[_TAG]_<lang>.json`. Draft it once, review it, then
+build:
 
 ```bash
-scripts/build.sh                 # assets/content.json, English
-scripts/build.sh FE              # assets/content_FE.json
-LANGS="en it" scripts/build.sh   # both languages
+python generatecv.py --translate it     # writes translations/translations_it.json
+# ...read it and fix it by hand...
+LANGS="en it" scripts/build.sh
 ```
 
-When generating a non-English CV for the first time, the tool writes a
-translation file under `translations/` and waits for you to review it. That
-file is not a string cache: it is a full copy of the CV, and the translated PDF
-is rebuilt **from it**, matched by index — an entry missing there is dropped
-rather than falling back to English. `scripts/check_shape.py` compares the two
-and is run by `build.sh` on every translated build.
+The mirror is not a string cache: it is a full copy of the CV, and the
+translated PDF is rendered **from it** as written - experiences and education
+entirely, projects matched by index, so an entry missing there is dropped rather
+than falling back to English. `src/mirror.py` declares, field by field, what
+comes from the mirror and what always comes from the content file (names, skill
+lists, project titles and links). The build compares the two before rendering
+(`scripts/check_shape.py` does the same by hand), and also reports values the
+mirror carries for fields that are never mirrored - no PDF shows them, so
+editing them there changes nothing.
+
+The build never translates on its own, and `--translate` never overwrites a
+mirror that exists: delete it to draft it again.
 
 ## Translation Refinement (optional)
 
-The refinement step talks to any OpenAI-compatible endpoint and runs only when
-a non-English language is generated for the first time. Copy `.env.example` to
+The refinement step talks to any OpenAI-compatible endpoint and runs only as
+part of `--translate`. Copy `.env.example` to
 `.env` and fill in a key:
 
 ```bash
@@ -191,7 +210,10 @@ names started describing the wrong thing.
 
 ## Project Structure
 
-- `generatecv.py`: command-line entry point.
+The words used here (profile, mirror, layout, variant, fit) are defined in
+`CONTEXT.md`.
+
+- `generatecv.py`: command-line entry point; `scripts/build.sh` wraps it.
 - `scripts/build.sh`: builds every variant and fails on a clipped layout.
 - `scripts/check_shape.py`: compares a content file with its translation mirror.
 - `scripts/check_keywords.py`: checks an ad's claimed keywords against the ATS PDFs.
@@ -202,14 +224,17 @@ names started describing the wrong thing.
 - `.claude/skills/evidenze-da-repo/`: checks the repositories before a gap is declared.
 - `.claude/skills/controlla-vault/`: audits the vault against its own golden rules.
 - `assets/content_example.json`: public JSON template.
+- `src/build.py`: the pipeline - mirror checks, photo, renders, verdict as an exit code.
+- `src/profile.py`: a profile's tag and every path that follows from it.
+- `src/mirror.py`: what each field of the content file is, and how a mirror is applied.
+- `src/render.py`: one call from a CV to PDF bytes plus its `Fit`.
+- `src/renderer.py`, `src/renderer_ats.py`: the two layouts, on `src/document.py`.
+- `src/vault.py`: the Obsidian vault as the checks read it.
 - `src/models.py`: CV data structures.
-- `src/loader.py`: JSON loading and model hydration.
-- `src/renderer.py`: designed two-column layout (`fpdf2`).
-- `src/renderer_ats.py`: single-column, parser-friendly layout.
 - `src/photo.py`: photo resolution and circular cover-fit cropping.
-- `src/translation.py`: translation workflow.
-- `src/llm.py`: optional LLM translation refinement.
-- `src/config.py`: paths, layout, colors, and endpoint settings.
+- `src/translation.py`, `src/llm.py`: `--translate`, drafting a mirror.
+- `src/config.py`: layout, colors, endpoint settings, and output naming.
+- `tests/`: `python -m pytest`.
 
 ## Public Repository Checklist
 
@@ -225,12 +250,13 @@ Before publishing:
 
 Run commands from the repository root so relative paths resolve correctly.
 
-There is no automated test suite yet. For manual verification:
-
 ```bash
+python -m pytest            # tests/, through the module interfaces
 cp assets/content_example.json assets/content.json
-scripts/build.sh
+scripts/build.sh            # exit 0, no [WARNING]
 ```
 
-Check that the PDFs render, that no `[WARNING]` is printed, and that the exit
-code is 0.
+`src/build.py`, `profile.py`, `mirror.py`, `render.py`, `vault.py` and the
+checks are kept identical to the private repository this one is published
+from; what differs lives in `src/config.py` (output naming, default languages,
+whether the photo is required) and in `--translate`.

@@ -34,41 +34,20 @@ versions glued to a capitalised word (`Java 8`, `Dynamics 365`) are skipped for
 the same reason - inside prose, where the rest is checked.
 """
 
-import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-# The vault is `brain/`; a fresh clone only has the template next to it. Its file
-# names exist in two dialects, so both are accepted and the repo keeps one script.
-VAULT_DIRS = ("brain", "brain.example")
-METRICS_FILES = ("Metriche.md", "Metrics.md")
-
-
-def vault():
-    for name in VAULT_DIRS:
-        if (ROOT / name).is_dir():
-            return ROOT / name
-    return ROOT / VAULT_DIRS[0]
+from src import mirror  # noqa: E402
+from src.profile import Profile  # noqa: E402
+from src.vault import Vault, table_rows  # noqa: E402
 
 
 def metrics_file():
-    for name in METRICS_FILES:
-        path = vault() / name
-        if path.exists():
-            return path
-    return vault() / METRICS_FILES[0]
-
-# Fields carrying claims. Everything else in the JSON is contact data, a date,
-# a skill pill or a legal notice - see the module docstring.
-SCALAR_FIELDS = ("title", "profile_summary", "certifications")
-OBJECT_FIELDS = {
-    "work_experience": ("role", "company", "description"),
-    "personal_projects": ("title", "description"),
-    "education": ("degree", "school"),
-}
+    return Vault.find(ROOT).metrics_file
 
 NUMBER = re.compile(r"\d[\d.,]*\+?%?")
 # "more than" in English and Italian: a '+' spelled out in words.
@@ -105,11 +84,9 @@ def digits_of(token):
 def metric_claims(path):
     """{digits: {suffixes}} from the first column of the metrics table."""
     claims = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip().startswith("|"):
-            continue
-        cell = line.strip().strip("|").split("|")[0]
-        if set(cell) <= set("-: ") or cell.strip().lower() == "numero":
+    for cells in table_rows(path.read_text(encoding="utf-8").splitlines()):
+        cell = cells[0]
+        if cell.strip().lower() == "numero":
             continue
         for token in NUMBER.findall(cell):
             parsed = digits_of(token)
@@ -137,10 +114,10 @@ def is_version(text, start):
 
 def prose(data):
     """(field path, text) for every field that can carry a claim."""
-    for key in SCALAR_FIELDS:
+    for key in mirror.CLAIM_SCALARS:
         if isinstance(data.get(key), str):
             yield key, data[key]
-    for key, subkeys in OBJECT_FIELDS.items():
+    for key, subkeys in mirror.CLAIM_OBJECTS.items():
         for index, item in enumerate(data.get(key) or []):
             if not isinstance(item, dict):
                 continue
@@ -160,20 +137,6 @@ def snippet(text, start, end, width=46):
     return ("..." if left else "") + text[left:right].strip() + ("..." if right < len(text) else "")
 
 
-def mirrors_of(suffix):
-    """Every mirror of one profile, in whatever languages exist.
-
-    A mirror is `translations{suffix}_<lang>.json`, so for the untagged profile
-    the language code is the only thing after the underscore - matching by glob
-    would pick up every tagged profile as well.
-    """
-    pattern = re.compile(rf"^translations{re.escape(suffix)}_[A-Za-z-]+\.json$")
-    folder = ROOT / "translations"
-    if not folder.is_dir():
-        return []
-    return sorted(p for p in folder.iterdir() if pattern.match(p.name))
-
-
 def label_of(path):
     """Repo-relative when it is in the repo, plain path when it is not."""
     try:
@@ -184,7 +147,7 @@ def label_of(path):
 
 def audit(path, claims):
     table = metrics_file().name
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = mirror.read(path)
     checked, problems = 0, []
     for field, text in prose(data):
         for match in NUMBER.finditer(text):
@@ -231,20 +194,18 @@ def main(argv):
         return 0
 
     if argv:
-        contents = [Path(a) for a in argv]
+        profiles = [(Path(a), Profile.from_content(a, ROOT)) for a in argv]
     else:
-        contents = sorted(p for p in (ROOT / "assets").glob("content*.json")
-                          if p.name != "content_example.json")
+        profiles = [(p.content, p) for p in Profile.all(ROOT)]
 
-    if not contents:
+    if not profiles:
         print("[NUMBERS] No content file yet - copy assets/content_example.json to "
               "assets/content.json and build from the vault.")
         return 0
 
     status, total = 0, 0
-    for content in contents:
-        suffix = content.stem.replace("content", "")
-        for path in [content] + mirrors_of(suffix):
+    for content, profile in profiles:
+        for path in [content] + profile.mirrors():
             if not path.exists():
                 print(f"[NUMBERS] {label_of(path)} does not exist - skipped.")
                 continue

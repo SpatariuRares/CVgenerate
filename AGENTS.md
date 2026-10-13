@@ -3,7 +3,8 @@
 ## Project Structure & Module Organization
 
 - `generatecv.py` is the command-line entry point; `scripts/build.sh` is the supported way to run it.
-- `src/` contains application modules for models, loading, mapping, translation, LLM helpers, configuration, prompts, and PDF rendering. Two renderers live there: `renderer.py` (designed, two columns) and `renderer_ats.py` (single column, parser-friendly).
+- `src/` is the package everything imports: `build.py` (the pipeline), `profile.py` (tag -> paths), `mirror.py` (the content/mirror field rules), `render.py` (CV -> PDF bytes + `Fit`), the two layouts `renderer.py` and `renderer_ats.py` on `document.py`, `vault.py` (the vault as the checks read it), `translation.py` + `llm.py` (`--translate`), plus `models.py`, `photo.py`, `config.py`.
+- `CONTEXT.md` is the glossary (profile, mirror, pair, layout, variant, fit).
 - `scripts/` holds the build wrapper and the four checks (`check_shape.py`, `check_keywords.py`, `check_numbers.py`, `check_evidence.py`).
 - `assets/` holds the content JSON per profile, plus `content_example.json` and `photos/`.
 - `translations/` and `output/` are generated working directories. `output/<TAG>/` holds the PDFs of one profile or application as `<Name>_CV_<LANG>[_ATS].pdf`; the untagged profile is `output/base/`.
@@ -13,26 +14,27 @@
 
 - `python3 -m venv .venv` creates a local virtual environment. Python 3.10+ is required: `datapizza-ai` does not install below it.
 - `source .venv/bin/activate` activates it (macOS/Linux); `.venv\Scripts\activate` on Windows.
-- `pip install -r requirements.txt` installs `fpdf2`, `Pillow`, `deep-translator`, `python-dotenv` and the Datapizza/OpenAI-like clients.
-- `scripts/build.sh [TAG]` builds every variant for a profile and **exits non-zero if content was clipped**. Prefer it over calling `generatecv.py` directly, which reports a broken layout with a `print()` and exits 0. `LANGS="en it"` selects the languages.
-- `python generatecv.py --lang en --content assets/content_FE.json` renders one variant.
+- `pip install -r requirements.txt` installs `fpdf2`, `Pillow`, `pypdf`, `pytest`, `deep-translator`, `python-dotenv` and the Datapizza/OpenAI-like clients.
+- `scripts/build.sh [TAG]` builds every variant for a profile and **exits non-zero if a mirror is missing or drifted, or content was clipped**. `LANGS="en it"` selects the languages. It wraps `generatecv.py`, which runs the same pipeline: `python generatecv.py FE --lang en --ats` builds one variant with the same checks.
+- `python generatecv.py [TAG] --translate it` drafts a mirror by machine translation, for review before the first build. Nothing else translates.
+- `python -m pytest` runs the tests.
 
 Run commands from the repository root so relative paths to `assets/`, `translations/`, and `output/` resolve correctly.
 
 ## Coding Style & Naming Conventions
 
-Use standard Python 3.10+ style with 4-space indentation. Keep modules focused: loading belongs in `loader.py`, transformations in `mapper.py`, rendering in `renderer.py` / `renderer_ats.py`, photo resolution in `photo.py`, and translation or LLM logic in `translation.py` and `llm.py`.
+Use standard Python 3.10+ style with 4-space indentation. A convention lives in one module: a path in `profile.py`, a field rule in `mirror.py`, a vault dialect in `vault.py`. A script asks that module instead of rebuilding the convention, and imports the repo by putting the root on `sys.path`. Those modules are kept identical to the private repository this one is published from; what differs between the two lives in `src/config.py`.
 
 Use `snake_case` for functions, variables, and module-level constants. Use `PascalCase` for dataclasses and model types such as `CVData` and `JobExperience`. Prefer type hints for public functions and keep configuration values centralized in `src/config.py` — layout measurements in particular, so a spacing change is one edit and not a hunt through the renderer.
 
 ## Testing Guidelines
 
-No automated test suite is present yet. When adding tests, place them under `tests/` and use `pytest` conventions: files named `test_*.py`, functions named `test_*`.
+`python -m pytest` runs `tests/`, through the module interfaces: `Profile`, `mirror`, `render` and its `Fit`, `build`, `Vault` and the checks' `audit`. They build tiny profiles and vaults under a temp dir. Files are named `test_*.py`, functions `test_*`.
 
-What exists instead are four checks. Two are run by `scripts/build.sh`:
+Beyond the tests, four checks guard the content. Two are run by every build (`src/build.py`):
 
-- `check_shape.py` compares a content JSON against a translation mirror. The translated CV is rebuilt from the mirror by index, so an entry missing there is dropped from the PDF rather than falling back to English.
-- the renderer's own `[WARNING]` lines, which `build.sh` turns into a non-zero exit. It also prints `[SPACE]` with the millimetres left in each column — worth reading before adding a bullet, not only after one overflows.
+- the mirror shape check (`check_shape.py` on the command line) compares a content JSON against a translation mirror. Experiences and education are rebuilt from the mirror alone and projects by index, so an entry missing there is dropped from the PDF rather than falling back to English. It also reports, without failing, values the mirror carries for fields that are never mirrored.
+- the render `Fit`: a clipped designed layout makes the build exit 1. The build also prints `[SPACE]` with the millimetres left in each column — worth reading before adding a bullet, not only after one overflows.
 
 Two enforce the golden rules of the vault and are run by the `controlla-vault` skill, or by hand:
 
@@ -63,6 +65,6 @@ Pull requests should include a short summary, verification commands, and screens
 
 Do not commit personal CV data, photos, generated PDFs, translation caches, virtual environments, or API credentials. `.env` is gitignored; `.env.example` carries placeholder values only. API keys are read from the environment (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`).
 
-Note that the refinement step sends the full CV — name, contacts, employers — to whichever endpoint is configured. It defaults to OpenRouter; pointing `LLM_BASE_URL` at a local Ollama server keeps that data on the machine.
+Note that `--translate` sends the full CV — name, contacts, employers — to whichever endpoint is configured. It defaults to OpenRouter; pointing `LLM_BASE_URL` at a local Ollama server keeps that data on the machine.
 
 Use `assets/content_example.json` as the safe template for shared examples.

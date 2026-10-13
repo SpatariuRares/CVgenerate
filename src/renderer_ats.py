@@ -16,29 +16,32 @@ Contact details stay plain text with the URL layered on as an annotation, so
 parsers read the string and humans can still click it.
 """
 
-from fpdf import FPDF
+from typing import Optional
 
+from .config import ATS_LAYOUT
+from .document import CVDocument
 from .models import CVData, JobExperience, Project
-from .renderer import ModernCV
 
-PAGE_WIDTH = 210        # A4, mm
-SIDE_MARGIN = 18
-BOTTOM_MARGIN = 15
-CONTENT_WIDTH = PAGE_WIDTH - 2 * SIDE_MARGIN
+SIDE_MARGIN = ATS_LAYOUT.side_margin
+BOTTOM_MARGIN = ATS_LAYOUT.bottom_margin
+CONTENT_WIDTH = ATS_LAYOUT.page_width - 2 * SIDE_MARGIN
 
-BODY_SIZE = 10
-LINE_HEIGHT = 4.8
+BODY_SIZE = ATS_LAYOUT.body_size
+LINE_HEIGHT = ATS_LAYOUT.line_height
 BULLET = "- "           # a plain hyphen survives every parser
 
 
-class ATSCV(ModernCV):
+class ATSCV(CVDocument):
     """Linear, parser-friendly rendering of the same `CVData`.
 
-    Inherits `sanitize_text`, `contact_link` and `set_document_metadata` from
-    `ModernCV`; every layout method is replaced.
+    Flowing onto a second page is by design, not an overflow: nothing is ever
+    cut, so nothing is recorded in `fit_warnings`. `render.Fit.pages` says how
+    long it came out.
     """
 
-    def render(self, data: CVData) -> None:
+    def render(self, data: CVData, photo_path: Optional[str] = None) -> None:
+        """`photo_path` is accepted for symmetry with `ModernCV` and ignored:
+        this layout never carries a photo."""
         self.set_auto_page_break(auto=True, margin=BOTTOM_MARGIN)
         self.set_margins(SIDE_MARGIN, SIDE_MARGIN, SIDE_MARGIN)
         self.add_page()
@@ -209,7 +212,7 @@ class ATSCV(ModernCV):
             self.set_x(SIDE_MARGIN)
             link = self.sanitize_text(project.link)
             self.cell(self.get_string_width(link), LINE_HEIGHT, link, 0, 1,
-                      link=f"https://{project.link}")
+                      link=self.project_link(project.link))
         self.bullet_list(project.description)
 
     def render_privacy(self, data: CVData) -> None:

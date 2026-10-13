@@ -1,10 +1,27 @@
+"""Draft a mirror by machine translation, for a human to review before building.
+
+    python generatecv.py ACME --translate it   -> translations/translations_ACME_it.json
+
+A mirror is a full copy of the CV in another language, and the build renders it
+as written, so the draft is a starting point, not an output: Google Translate
+first, then an LLM pass that fixes phrasing against the English original (see
+`src/llm.py`; it needs an API key, and without one the machine draft is kept).
+The build never translates on the fly - a missing mirror stops it - and this
+never overwrites a mirror that exists: delete it to draft again.
+
+**This sends CV content to third parties**: the text to Google, and the full CV,
+contacts included, to the LLM endpoint. Point `LLM_BASE_URL` at a local Ollama
+server to keep the second on the machine.
+"""
+
 import json
-import os
+from pathlib import Path
+
 from deep_translator import GoogleTranslator
-from .models import CVData
-from .config import translation_path
-from .mapper import CVDataMapper
+
+from . import mirror
 from .llm import LLMRefiner
+
 
 class TranslationService:
     def __init__(self, target_lang='en'):
@@ -16,7 +33,7 @@ class TranslationService:
         if self.target_lang == 'en': return text
         if not text: return text
         if text in self.cache: return self.cache[text]
-        
+
         try:
             print(f"Translating to {self.target_lang}: {text[:30]}...")
             translated = self.translator.translate(text)
@@ -26,43 +43,17 @@ class TranslationService:
             print(f"Translation error: {e}")
             return text
 
-def generate_translation_json(data: CVData, lang: str, profile: str = "") -> str:
-    """
-    Generates a JSON file with translations for the given language.
-    Returns the filename of the generated JSON.
-    """
-    ts = TranslationService(lang)
-    mapper = CVDataMapper(ts)
-    filename = translation_path(lang, profile)
-    
-    # 1. Structure the data to be translated (with initial Google translations)
-    translation_dict = mapper.to_json_dict(data)
 
-    # 2. Refine with LLM
-    refiner = LLMRefiner()
-    
-    # Get original data for context (pass None to mapper to get untranslated data)
-    mapper_orig = CVDataMapper() 
-    original_dict = mapper_orig.to_json_dict(data)
+def draft_translated_mirror(profile, lang: str) -> Path:
+    """Write the machine-translated mirror of `profile` in `lang`, and return its path."""
+    target = profile.mirror(lang)
+    if target.exists():
+        raise FileExistsError(f"{target} already exists - review and edit it by hand, or "
+                              "delete it to draft it again.")
+    cv = mirror.load(profile, "en")
+    draft = mirror.draft_mirror(cv, TranslationService(lang).t)
+    draft = LLMRefiner().refine_json_translation(draft, mirror.draft_mirror(cv), lang)
 
-    translation_dict = refiner.refine_json_translation(translation_dict, original_dict, lang)
-
-    # 3. Save
-    os.makedirs(os.path.dirname(filename), exist_ok=True)
-    with open(filename, 'w', encoding='utf-8') as f:
-        json.dump(translation_dict, f, indent=4, ensure_ascii=False)
-        
-    return filename
-
-def apply_translation_json(data: CVData, json_file: str) -> CVData:
-    """
-    Loads translations from JSON and applies them to the CVData object.
-    """
-    if not os.path.exists(json_file):
-        raise FileNotFoundError(f"Translation file {json_file} not found.")
-        
-    with open(json_file, 'r', encoding='utf-8') as f:
-        t_data = json.load(f)
-
-    mapper = CVDataMapper()
-    return mapper.from_json_dict(data, t_data)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(draft, indent=4, ensure_ascii=False), encoding="utf-8")
+    return target

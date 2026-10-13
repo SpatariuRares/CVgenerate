@@ -35,16 +35,19 @@ prevent.
 - **Two files, always together.** `assets/content_<TAG>.json` is the master copy;
   `translations/translations_<TAG>_<lang>.json` is a **full mirror**, not a
   string cache. Write both, in the same pass.
-- **The mirror is authoritative for its language.** `CVDataMapper.from_json_dict`
-  rebuilds `work_experience`, `education` and `personal_projects` from the mirror
-  by index. An entry missing there does not fall back - it vanishes from the
+- **The mirror is authoritative for its language.** The translated PDF rebuilds
+  `work_experience` and `education` from the mirror alone, and
+  `personal_projects` by index (`src/mirror.py` declares every field). An entry missing there does not fall back - it vanishes from the
   translated PDF.
 - **Write the mirror from the vault, not through the translator.** If the vault
   is written in the target language, the stored formulation *is* that text.
-  Never delete the mirror to let the pipeline regenerate it: `generatecv.py`
-  then blocks on `input()` and the run hangs.
+  The build never translates: a missing mirror stops it. `generatecv.py <TAG>
+  --translate <lang>` drafts one by machine translation, which then needs a
+  full review - use it only when the vault is not in that language.
 - **Skill lists are never translated** (`skills_primary`, `skills_secondary`,
-  `skills_tertiary`, `name`, project titles, links). They stay as written.
+  `skills_tertiary`, `name`, project titles, links). They stay as written, and
+  the PDF always takes them from the content file: a different value in the
+  mirror is dead, and the shape check reports it.
 - **The three skill slots are positional, not categories.** `skills_primary` is
   whatever the profile leads with - it owns the section title and gets the accent
   pills. Set the visible labels in `headers`.
@@ -52,9 +55,9 @@ prevent.
   untagged profile is `output/base/`. Anything else written for that
   application - a cover letter, the text for a form - goes in the same folder.
   The tag is the folder, never the file name.
-- **Build with `scripts/build.sh <TAG>`**, never with bare `generatecv.py`. It
-  checks the two files against each other, builds every variant, and exits 1 on
-  any `[WARNING]`. A clipped CV otherwise prints "PDF Generated Successfully".
+- **Build with `scripts/build.sh <TAG>`**. It checks the two files against each
+  other, builds every variant, and exits 1 on a missing or drifted mirror or a
+  clipped layout (the `[WARNING]` lines on stderr say which).
   `LANGS="en it"` selects the languages.
 - It also prints `[SPACE]` lines with the room left in each column. Read them
   before proposing to add anything: 2 mm left means no new bullet fits.

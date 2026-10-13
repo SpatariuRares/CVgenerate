@@ -1,16 +1,31 @@
 from typing import Optional
 
-from fpdf import FPDF
 from PIL import Image
 
-from .config import THEME, LAYOUT, pdf_creation_date
+from .config import THEME, LAYOUT
+from .document import CVDocument
 from .models import CVData, JobExperience, Project
 from .photo import cover_fit_box
 
-PAGE_HEIGHT = 297  # A4, mm
-PRIVACY_NOTICE_TOP = PAGE_HEIGHT - 20
+PRIVACY_NOTICE_TOP = LAYOUT.page_height - 20
 
-class ModernCV(FPDF):
+
+class ModernCV(CVDocument):
+    """The CV people read: two columns, a photo, coloured skill pills, one page.
+
+    Auto page breaks are off - the layout is one page by design - so content
+    past the bottom is dropped by the PDF without an error. Every overflow is
+    therefore measured here and recorded in `fit_warnings`.
+    """
+
+    def render(self, data: CVData, photo_path: Optional[str] = None) -> None:
+        self.set_auto_page_break(auto=False)
+        self.add_page()
+        self.draw_background_layout()
+        self.render_header(data)
+        self.render_sidebar(data, photo_path)
+        self.render_main_column(data)
+
     def rounded_rect(self, x, y, w, h, r, style='D'):
         k = self.k
         hp = self.h
@@ -33,66 +48,6 @@ class ModernCV(FPDF):
         self._out(f'{cx(x):.2f} {cy(y+r):.2f} l')
         self._out(f'{cx(x):.2f} {cy(y+r-myArc):.2f} {cx(x+r-myArc):.2f} {cy(y):.2f} {cx(x+r):.2f} {cy(y):.2f} c')
         self._out(op)
-
-    def sanitize_text(self, text: str) -> str:
-        if not text:
-            return ""
-        
-        # Replace common unicode chars incompatible with Latin-1
-        replacements = {
-            '\u2011': '-',  # non-breaking hyphen
-            '\u2013': '-',  # en dash
-            '\u2014': '-',  # em dash
-            '\u2018': "'",  # left single quote
-            '\u2019': "'",  # right single quote
-            '\u201c': '"',  # left double quote
-            '\u201d': '"',  # right double quote
-            '\u2022': '*',  # bullet
-            '\u2026': '...', # ellipsis
-        }
-        for char, repl in replacements.items():
-            text = text.replace(char, repl)
-            
-        # Attempt to encode to latin-1, replacing unknown chars with ?
-        try:
-            return text.encode('latin-1', errors='replace').decode('latin-1')
-        except Exception:
-            return text
-
-    @staticmethod
-    def contact_link(contact: str) -> str:
-        """Clickable target for a contact line, or "" when there is nothing to open.
-
-        Contacts are plain text so they stay readable to ATS parsers; the link
-        is layered on top as a PDF annotation for the humans who click.
-        """
-        value = contact.strip()
-        if '@' in value and ' ' not in value:
-            return f"mailto:{value}"
-        if value.lower().startswith(('http://', 'https://')):
-            return value
-        if any(value.lower().startswith(d) for d in ('www.', 'linkedin.com', 'github.com')):
-            return f"https://{value}"
-        digits = value.replace(' ', '')
-        if digits.startswith('+') and digits[1:].isdigit():
-            return f"tel:{digits}"
-        return ""
-
-    def set_document_metadata(self, data: CVData, source_file: str = "") -> None:
-        """Fill the PDF metadata fields some ATS read before parsing the text.
-
-        `source_file` is the content JSON this CV was built from; its
-        modification time becomes the PDF creation date, so an unchanged CV
-        rebuilds to an identical file. See `config.pdf_creation_date`.
-        """
-        self.set_title(f"{data.name} - {data.title}")
-        self.set_author(data.name)
-        self.set_subject(data.title)
-        self.set_keywords(", ".join(
-            data.skills_primary + data.skills_secondary
-            + data.skills_tertiary + data.soft_skills))
-        self.set_creator("CVgenerate")
-        self.set_creation_date(pdf_creation_date(source_file))
 
     def draw_pill(self, x, y, text, highlight=False):
         self.set_font('Arial', 'B' if highlight else '', 8)
@@ -156,7 +111,7 @@ class ModernCV(FPDF):
         self.line(x_pos, self.get_y(), x_pos + 12, self.get_y())
         
         # Gray Line
-        line_len = 50 if is_sidebar else 130
+        line_len = 50 if is_sidebar else LAYOUT.main_width
         self.set_draw_color(*THEME.line_gray)
         self.set_line_width(0.3)
         self.line(x_pos + 12, self.get_y(), x_pos + line_len, self.get_y())
@@ -178,7 +133,7 @@ class ModernCV(FPDF):
             with Image.open(photo_path) as im:
                 img_w, img_h = im.size
         except Exception as e:
-            print(f"[PHOTO] Could not read '{photo_path}': {e}. Skipping the photo.")
+            self.fit_notes.append(f"[PHOTO] Could not read '{photo_path}': {e}. Skipping the photo.")
             return y_top
 
         draw_x, draw_y, draw_w, draw_h = cover_fit_box(
@@ -199,11 +154,11 @@ class ModernCV(FPDF):
     def draw_background_layout(self):
         # Sidebar Bg
         self.set_fill_color(*THEME.sidebar_bg)
-        self.rect(0, 0, LAYOUT.sidebar_width + 12, 297, 'F') # Slightly wider to cover visual seam
+        self.rect(0, 0, LAYOUT.sidebar_width + 12, LAYOUT.page_height, 'F') # Slightly wider to cover visual seam
 
         # Header Bg
         self.set_fill_color(*THEME.primary)
-        self.rect(0, 0, 210, LAYOUT.header_height, 'F')
+        self.rect(0, 0, LAYOUT.page_width, LAYOUT.header_height, 'F')
 
     def render_header(self, translate_data: CVData):
         # Name
@@ -251,7 +206,7 @@ class ModernCV(FPDF):
         if diameter < LAYOUT.photo_min_diameter:
             return LAYOUT.photo_min_diameter
         if diameter < LAYOUT.photo_diameter:
-            print(f"[PHOTO] Shrunk to {diameter:.0f} mm (from "
+            self.fit_notes.append(f"[PHOTO] Shrunk to {diameter:.0f} mm (from "
                   f"{LAYOUT.photo_diameter:.0f} mm) to fit the sidebar content.")
         return diameter
 
@@ -343,7 +298,7 @@ class ModernCV(FPDF):
         return self.get_y()
 
     def report_sidebar_space(self, content_bottom: float, diameter: float) -> None:
-        """Print how much the sidebar can still take before it overflows.
+        """Record how much the sidebar can still take before it overflows.
 
         The gap above the privacy notice is a misleading figure on its own: the
         photo is shrunk to fill whatever the text leaves free, so it reads 0 mm
@@ -354,7 +309,7 @@ class ModernCV(FPDF):
         from_photo = max(0.0, diameter - LAYOUT.photo_min_diameter) if diameter else 0.0
         detail = (f" ({gap:.1f} mm free + {from_photo:.1f} mm the photo can still give back)"
                   if from_photo else "")
-        print(f"[SPACE] Sidebar has {gap + from_photo:.1f} mm left{detail} "
+        self.fit_notes.append(f"[SPACE] Sidebar has {gap + from_photo:.1f} mm left{detail} "
               f"- a contact or language line costs ~5 mm.")
 
     def handle_sidebar_overflow(self, overflow_mm: float) -> None:
@@ -362,17 +317,17 @@ class ModernCV(FPDF):
 
         The photo is auto-shrunk by `fit_photo_diameter` before rendering, so
         this only fires when even `photo_min_diameter` does not fit - i.e. the
-        text alone is too long. Warn and render anyway, so the overlap is
+        text alone is too long. Record it and render anyway, so the overlap is
         visible in the PDF and the author decides what to cut.
         """
-        print(f"[WARNING] Sidebar content overflows by {overflow_mm:.1f} mm and will "
+        self.fit_warnings.append(f"[WARNING] Sidebar content overflows by {overflow_mm:.1f} mm and will "
               f"overlap the privacy notice.\n"
               f"          The photo is already at its minimum size "
               f"({LAYOUT.photo_min_diameter:.0f} mm): trim a sidebar entry "
               f"(each contact/language line costs ~5 mm).")
 
     def render_main_column(self, data: CVData):
-        self.set_y(36)
+        self.set_y(LAYOUT.header_height + 4)
         x = LAYOUT.main_margin_left
         w = LAYOUT.main_width
 
@@ -404,9 +359,9 @@ class ModernCV(FPDF):
         if overflow > 0:
             self.handle_main_overflow(overflow)
         else:
-            # Printed on every run, not only on failure: knowing there are 2 mm
+            # Recorded on every run, not only on failure: knowing there are 2 mm
             # left is what tells you a bullet cannot be added, before you add it.
-            print(f"[SPACE] Main column ends at {self.get_y():.1f} mm, "
+            self.fit_notes.append(f"[SPACE] Main column ends at {self.get_y():.1f} mm, "
                   f"{-overflow:.1f} mm left of {LAYOUT.main_bottom_limit:.0f} mm "
                   f"(a wrapped line costs ~4.5 mm).")
 
@@ -415,12 +370,12 @@ class ModernCV(FPDF):
         """Called when the main column runs past its safe bottom limit.
 
         Auto page breaks are disabled, so whatever ends up below the page
-        height is dropped from the PDF without any error. Warn while the
+        height is dropped from the PDF without any error. Record it while the
         content is still on the page, so the author can trim it on purpose.
         """
         end_y = LAYOUT.main_bottom_limit + overflow_mm
         cut = end_y > LAYOUT.page_height
-        print(f"[WARNING] Main column ends at {end_y:.1f} mm, "
+        self.fit_warnings.append(f"[WARNING] Main column ends at {end_y:.1f} mm, "
               f"{overflow_mm:.1f} mm past the safe limit "
               f"({LAYOUT.main_bottom_limit:.0f} mm of {LAYOUT.page_height:.0f} mm).\n"
               f"          {'Content below the page height is ALREADY CUT from the PDF. ' if cut else 'Nothing is cut yet, but there is no bottom margin left. '}"
@@ -438,21 +393,7 @@ class ModernCV(FPDF):
         self.set_text_color(*THEME.secondary)
         self.cell(width, 5, self.sanitize_text(f"{job.company}  |  {job.date}"), 0, 1)
         
-        # Description bullets
-        self.set_font('Arial', '', 10)
-        self.set_text_color(*THEME.secondary)
-        
-        bullet_indent = 4
-        text_indent = 6
-        
-        for item in job.description:
-            self.set_x(x_pos + 1)
-            self.cell(bullet_indent, 4.5, chr(149), 0, 0, 'R')
-            current_y = self.get_y()
-            self.set_xy(x_pos + text_indent, current_y)
-            self.multi_cell(width - text_indent, 4.5, self.sanitize_text(item))
-        
-        self.ln(3)
+        self.render_bullets(job.description, x_pos, width)
 
     def render_project_entry(self, proj: Project, x_pos, width):
         # Title & Link
@@ -473,22 +414,24 @@ class ModernCV(FPDF):
             self.cell(self.get_string_width(prefix), 5, prefix, 0, 0)
             link = self.sanitize_text(proj.link)
             self.cell(self.get_string_width(link), 5, link, 0, 1,
-                      link=f"https://{proj.link}")
+                      link=self.project_link(proj.link))
         else:
             self.cell(width, 5, self.sanitize_text(tech_text), 0, 1)
         
-        # Description bullets
+        self.render_bullets(proj.description, x_pos, width)
+
+    def render_bullets(self, items, x_pos, width):
         self.set_font('Arial', '', 10)
         self.set_text_color(*THEME.secondary)
-        
+
         bullet_indent = 4
         text_indent = 6
-        
-        for item in proj.description:
+
+        for item in items:
             self.set_x(x_pos + 1)
             self.cell(bullet_indent, 4.5, chr(149), 0, 0, 'R')
             current_y = self.get_y()
             self.set_xy(x_pos + text_indent, current_y)
             self.multi_cell(width - text_indent, 4.5, self.sanitize_text(item))
-        
+
         self.ln(3)

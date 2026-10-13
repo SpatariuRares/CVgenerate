@@ -8,12 +8,13 @@ If `brain/` does not exist yet, copy it from the template: `cp -r brain.example 
 
 To produce or update a CV, use the `cv-da-annuncio` skill: it carries the
 procedure, the two files that must always be written together, and
-`scripts/build.sh`, which is the only supported way to generate the PDFs
-(`generatecv.py` reports a clipped CV with a `print()` and exits 0).
+`scripts/build.sh`, the supported way to generate the PDFs: it exits 1 on a
+missing or drifted mirror and on a clipped layout.
 
 Two skills serve it and stand on their own: `evidenze-da-repo` looks at the
 actual repositories before anything is called a gap, and `controlla-vault`
 checks the vault and the generated CVs against the golden rules in
 `brain/Home.md`. Neither writes a PDF.
 
-Python code conventions are in `AGENTS.md`.
+Python code conventions are in `AGENTS.md`; the domain words (profile, mirror,
+pair, layout, variant, fit) are defined in `CONTEXT.md`.
