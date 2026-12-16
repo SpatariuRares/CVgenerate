@@ -35,6 +35,28 @@ languages as there are hand-written mirrors.
 
 ## Installation
 
+### As a Claude Code plugin
+
+The skills, agents and hooks ship as the `cvgenerate` plugin. Install it, then
+open Claude Code in an empty folder that will hold your career:
+
+```text
+/plugin marketplace add SpatariuRares/CVgenerate-public
+/plugin install cvgenerate@cvgenerate
+/cvgenerate:initialize-generator
+```
+
+The plugin's code stays in Claude Code's plugin cache; everything personal
+(`brain/`, `profiles/`, `output/`, `assets/photos/`, `config.local.toml`, `.venv`)
+lands in the folder you run Claude in. While the plugin is enabled, `cvgen` is
+on the Bash PATH: `cvgen build ACME` builds `profiles/ACME/` there, and
+`cvgen check_numbers.py` runs a check against it. A plugin cannot ship
+permission rules, so `.env` is denied through `.claude/settings.json` only in a
+clone; `initialize-generator` writes the line to add in your folder's
+`CLAUDE.md`.
+
+### From a clone
+
 ```bash
 git clone <repository_url>
 cd CVgenerate
@@ -43,7 +65,11 @@ source .venv/bin/activate        # .venv\Scripts\activate on Windows
 pip install -r requirements.txt
 ```
 
-With Claude Code, `/initialize-generator` does this section and the next two
+Then load the repository as the plugin it is: `claude --plugin-dir .` for one
+session, or `/plugin marketplace add ./` and `/plugin install cvgenerate@cvgenerate`
+to keep it. The data root is the clone itself, so nothing else changes.
+
+With Claude Code, `/cvgenerate:initialize-generator` does this section and the next two
 for you: environment, vault, an interview that writes your career into it,
 the base profile built from that vault, photo, a first build, and a check
 that nothing personal is tracked by git. It only creates what is missing.
@@ -141,7 +167,7 @@ tracked template. Open `brain/Home.md` first — it explains the structure and t
 rules the whole thing rests on (never invent a metric; every declared skill has
 evidence; before declaring a gap, look at the code).
 
-The agent half is `.claude/skills/cv-da-annuncio/`, a skill for Claude Code (or
+The agent half is `skills/cv-da-annuncio/`, a skill of the `cvgenerate` plugin (or
 any agent that reads `SKILL.md` files). Paste a job ad and it:
 
 1. stores the ad verbatim in `brain/Ads/<company>.md`, checks it against your
@@ -209,13 +235,13 @@ one and `brain.example/` otherwise.
 
 ### The hooks
 
-`.claude/settings.json` registers two Claude Code hooks from `scripts/hooks/`.
+`hooks/hooks.json` registers two Claude Code hooks from `scripts/hooks/`.
 Editing a content file or a mirror runs the number and shape checks on that
 pair; editing a note in `brain/Skills/`, `brain/Achievements/` or
 `brain/Projects/` runs the evidence check, with the verdict scoped to that note,
 and editing any vault note reminds golden rule 7 when it has grown a diary.
-They report, never decide, and fail open. The same file denies reading `.env`
-through the agent's file tools.
+They report, never decide, and fail open. In a clone, `.claude/settings.json`
+denies reading `.env` through the agent's file tools.
 
 ### Skill slots
 
@@ -240,9 +266,13 @@ The words used here (profile, mirror, layout, variant, fit) are defined in
 - `scripts/aggiorna-progetti.sh`: unattended monthly run of `aggiorna-progetti`
   (`GITHUB_USER` required; you schedule it with cron or launchd).
 - `scripts/hooks/`: the two Claude Code hooks, and `run.sh`, which picks the interpreter.
-- `.claude/skills/`: the agent skills; `cv-da-annuncio` drives the whole workflow.
-- `.claude/agents/`: the two read-only agents.
-- `.claude/settings.json`: hooks and the `.env` deny rules.
+- `.claude-plugin/`: the plugin manifest and the one-plugin marketplace.
+- `bin/cvgen`: the skills' entry point; on the Bash PATH while the plugin is enabled.
+- `skills/`: the agent skills; `cv-da-annuncio` drives the whole workflow.
+- `agents/`: the two read-only agents.
+- `hooks/hooks.json`: the hooks, run against the folder Claude is in.
+- `.claude/settings.json`: the `.env` deny rules, for a clone.
+- `src/config.py`: `data_root()` - the career folder, `CVGENERATE_HOME` or the code's own.
 - `profiles.example/content.json`: public JSON template.
 - `docs/adr/`: decisions not to re-litigate.
 - `src/build.py`: the pipeline - mirror checks, photo, renders, verdict as an exit code.

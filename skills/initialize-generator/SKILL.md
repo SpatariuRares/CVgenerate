@@ -1,14 +1,17 @@
 ---
 name: initialize-generator
-description: First-run setup of a fresh clone - Python environment, the vault in brain/ from brain.example/, an interview that writes the career into it (experience, achievements, metrics, projects, skills, education), the base profile built from that vault, photo, GitHub access - then a build that proves it works. Idempotent - it checks each piece and only creates what is missing, never overwrites, and an interrupted interview resumes from the notes already written. Use on the first session in a new clone and when asked "initialize", "set up the generator", "first run", "getting started", "inizializza", "primo avvio", "configura il generatore", "non funziona niente appena clonato", and whenever another skill stops because `brain/` or `profiles/base/` does not exist.
+description: First-run setup of a career folder (the folder Claude runs in, or a fresh clone) - Python environment, the vault in brain/ from brain.example/, an interview that writes the career into it (experience, achievements, metrics, projects, skills, education), the base profile built from that vault, photo, GitHub access - then a build that proves it works. Idempotent - it checks each piece and only creates what is missing, never overwrites, and an interrupted interview resumes from the notes already written. Use on the first session in a new folder or clone and when asked "initialize", "set up the generator", "first run", "getting started", "inizializza", "primo avvio", "configura il generatore", "non funziona niente appena clonato", and whenever another skill stops because `brain/` or `profiles/base/` does not exist.
 ---
 
 # Initialize the generator
 
-A fresh clone has the generator and two templates, `brain.example/` and
-`profiles.example/`, and nothing of the person who will use it. This skill
-turns it into a working setup: a vault to write the career in, a base profile
-that builds, and the tools the other skills expect.
+The generator's code and its two templates, `brain.example/` and
+`profiles.example/`, live in `${CLAUDE_PLUGIN_ROOT}` (in a clone, that is the
+repository itself). The career lives in the folder Claude runs in: `brain/`,
+`profiles/`, `output/`, `assets/photos/`, `config.local.toml` and `.venv`. This
+skill turns that folder into a working setup: a vault to write the career in, a
+base profile that builds, and the tools the other skills expect. `cvgen`, on
+the Bash PATH while the plugin is enabled, runs every script against it.
 
 Two rules hold throughout:
 
@@ -19,12 +22,12 @@ Two rules hold throughout:
   never fills a gap with something plausible. A number with no source stays out
   (golden rule 1 in `brain/Home.md`), and an old CV is a list of questions to
   ask, not a source.
-- **Personal data never reaches git.** `brain/`, `profiles/`,
-  `assets/photos/` and `output/` are gitignored; step 8
+- **Personal data never reaches git.** When the folder is a git repository,
+  `brain/`, `profiles/`, `assets/photos/` and `output/` are gitignored; step 8
   proves it before the skill reports done. The templates stay generic: nothing
-  is ever written into `brain.example/` or `profiles.example/`.
+  is ever written into `${CLAUDE_PLUGIN_ROOT}`.
 
-Run every command from the repository root.
+Run every command from the career folder.
 
 ## 1. Take stock
 
@@ -33,6 +36,7 @@ python3 --version
 test -x .venv/bin/python && echo venv || echo no-venv
 test -e brain && ls -ld brain || echo no-brain
 test -d profiles/base && echo base || echo no-base
+test -f CLAUDE.md && echo claude-md || echo no-claude-md
 ls assets/photos 2>/dev/null
 command -v gh >/dev/null && gh auth status 2>&1 | head -3 || echo no-gh
 command -v claude >/dev/null || echo no-claude-cli
@@ -50,23 +54,28 @@ Needs Python 3.10 or newer; an older `python3` stops here with that message.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
 .venv/bin/python -c "import fpdf, PIL, pypdf"
 ```
 
-On Windows the interpreter is `.venv\Scripts\python`. The hooks in
-`.claude/settings.json` pick `.venv/bin/python` on their own
-(`scripts/hooks/run.sh`); check that it and `scripts/build.sh` are executable
-(`test -x`), and `chmod +x` them if the clone lost the bit.
+On Windows the interpreter is `.venv\Scripts\python`. `cvgen` and the
+plugin's hooks pick this folder's `.venv/bin/python` on their own. After a
+plugin update that changes `requirements.txt`, run the `pip install` line
+again.
+
+If `CLAUDE.md` is missing, copy
+`${CLAUDE_PLUGIN_ROOT}/skills/initialize-generator/assets/CLAUDE.md` here: a
+plugin's own `CLAUDE.md` is never loaded, and this one tells every later
+session that `brain/` is the source of truth. An existing one is left alone.
 
 ## 3. The vault
 
 Ask the human which of the two they want:
 
-- **A vault in this repo** (default): `cp -r brain.example brain`.
+- **A vault in this folder** (default): `cp -r "${CLAUDE_PLUGIN_ROOT}/brain.example" brain`.
 - **A folder inside an Obsidian vault they already keep**: copy the template
   there and link it, so the notes live with the rest of their vault:
-  `cp -r brain.example "<vault>/<folder>" && ln -s "<vault>/<folder>" brain`.
+  `cp -r "${CLAUDE_PLUGIN_ROOT}/brain.example" "<vault>/<folder>" && ln -s "<vault>/<folder>" brain`.
   The checks resolve wikilinks from that vault's root.
 
 If `brain/` exists, leave it alone. Then fill **`brain/Personal details.md`**
@@ -127,7 +136,7 @@ as each note is saved: fix what it says before the next note.
 
 ## 5. The base profile
 
-If `profiles/base/` is missing: `mkdir -p profiles && cp -r profiles.example profiles/base`.
+If `profiles/base/` is missing: `mkdir -p profiles && cp -r "${CLAUDE_PLUGIN_ROOT}/profiles.example" profiles/base`.
 
 Copy into `profiles/base/content.json`, from `brain/Personal details.md`:
 `name`, `contacts` (location, phone, email, LinkedIn, GitHub, in that order,
@@ -148,7 +157,7 @@ placeholder and is said to be one.
 
 No mirror is created. English is built by default; a second language is a
 `profiles/base/mirror_<lang>.json` written from the vault, then
-`LANGS="en <lang>" scripts/build.sh` (`docs/adr/0001`).
+`LANGS="en <lang>" cvgen build` (`${CLAUDE_PLUGIN_ROOT}/docs/adr/0001`).
 
 ## 6. Photo (optional)
 
@@ -161,8 +170,8 @@ designed layout is built without one, and the ATS layout never has one.
 ## 7. Prove it builds
 
 ```bash
-.venv/bin/python -m pytest -q
-scripts/build.sh
+PY="$PWD/.venv/bin/python"; (cd "${CLAUDE_PLUGIN_ROOT}" && "$PY" -m pytest -q -p no:cacheprovider)
+cvgen build
 ls output/base/
 ```
 
@@ -175,6 +184,11 @@ by the *Cutting rule* of `cv-da-annuncio` and record the cut in
 (`open` on macOS, `xdg-open` on Linux) so they see their name on it.
 
 ## 8. Prove nothing personal is tracked
+
+Only when the folder is a git repository (`git rev-parse --is-inside-work-tree`);
+otherwise there is nothing to track and this step is skipped. A repository with
+no `.gitignore` gets one listing `brain`, `profiles`, `output`,
+`assets/photos`, `.venv` and `config.local.toml`, without a trailing slash.
 
 ```bash
 git status --porcelain
@@ -199,7 +213,7 @@ Only report these; installing them is the human's call.
 | Tool | Needed by | Check |
 |---|---|---|
 | `gh`, logged in | `evidenze-da-repo`, `aggiorna-progetti`, the `esploratore-repo` agent: they read the GitHub repos as evidence | `gh auth status` |
-| `claude` CLI | `scripts/aggiorna-progetti.sh`, the monthly unattended run, scheduled with `GITHUB_USER=<github-user>` | `command -v claude` |
+| `claude` CLI | `cvgen aggiorna-progetti.sh`, the monthly unattended run, scheduled with `GITHUB_USER=<github-user>` | `command -v claude` |
 | Web search in the session | `indagine-azienda` | - |
 
 The GitHub user the skills ask for is the one in the GitHub row of

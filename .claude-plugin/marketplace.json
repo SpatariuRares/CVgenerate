@@ -1,0 +1,11 @@
+{
+  "name": "cvgenerate",
+  "owner": { "name": "SpatariuRares" },
+  "plugins": [
+    {
+      "name": "cvgenerate",
+      "source": "./",
+      "description": "Tailor a CV to a job ad from an Obsidian career vault, build the PDFs, and follow the application through to the interview."
+    }
+  ]
+}

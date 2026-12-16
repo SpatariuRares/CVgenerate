@@ -69,7 +69,7 @@ and when. The `data:` in a note is when the ad was read.
 To check a tag's PDFs still match its JSON, rebuild it and look at git:
 
 ```bash
-scripts/build.sh <TAG> && git status --porcelain output/<TAG>/
+cvgen build <TAG> && git status --porcelain output/<TAG>/
 ```
 
 Silence means the committed PDFs are exactly what the JSON pair renders. Output
@@ -82,7 +82,7 @@ contains a CV that says something the vault no longer says.
 |---|---|
 | A folder in `output/` nothing links | it is either a candidacy that never got a row - add the row with its real outcome - or an abandoned one. Say which, and let the human decide before deleting anything in `output/`: those files are the record of what was sent |
 | A row with no content JSON | the row is ahead of the work, or the tag is misspelled. A misspelling is the likelier one and the cheaper to fix |
-| A folder short of PDFs | rebuild with `scripts/build.sh <TAG>`. If it will not build, that is a `cv-da-annuncio` problem, not a bookkeeping one |
+| A folder short of PDFs | rebuild with `cvgen build <TAG>`. If it will not build, that is a `cv-da-annuncio` problem, not a bookkeeping one |
 | An ad note no row links | add the row. If the note was meant to be deleted, delete the note *and* the row - a dead wikilink fails `check_evidence.py` |
 | A row whose outcome is not in the legend | ask. An outcome is never inferred, not from a date and not from silence |
 | PDFs that drifted from the JSON | rebuild, and re-run `check_keywords.py` for a tailored CV. Never hand-patch a PDF |

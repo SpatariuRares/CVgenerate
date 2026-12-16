@@ -15,11 +15,17 @@
   `check_keywords.py`, `check_numbers.py`, `check_evidence.py`) and
   `cerca_annunci.py`, the job-board search behind the `cerca-annunci` skill.
 - `scripts/hooks/` holds the two Claude Code hooks registered in
-  `.claude/settings.json`, plus `run.sh`, which picks the interpreter. They use
+  `hooks/hooks.json`, plus `run.sh`, which picks the interpreter. They use
   the standard library only and are designed to fail open: anything unexpected
   exits 0 rather than blocking a session.
-- `.claude/skills/` and `.claude/agents/` hold the agent half of the workflow
-  (see `CLAUDE.md`).
+- `skills/`, `agents/` and `hooks/` hold the agent half of the workflow, shipped
+  as the `cvgenerate` Claude Code plugin (`.claude-plugin/`; see `CLAUDE.md`).
+  `bin/cvgen` is the skills' entry point to `scripts/`.
+- Code and data are two roots. `src/config.py:data_root()` is where `brain/`,
+  `profiles/`, `output/`, `assets/photos/` and `config.local.toml` live:
+  `CVGENERATE_HOME` when set (the plugin sets it to the folder Claude runs in),
+  else the code's own folder. Anything that reads the career asks it; code that
+  imports from the repo uses the file's own location.
 - `brain.example/` is the template Obsidian vault; copied to `brain/`, it is the
   **source of truth** for CV content. Everything below is generated from it.
 - `profiles/<TAG>/` holds one profile's pair: `content.json` (English) and one
@@ -142,7 +148,7 @@ Do not commit personal CV data, the vault, photos, generated PDFs, virtual
 environments, or credentials. Nothing in the pipeline reads `.env` any more -
 the machine-translation path that needed API keys is gone
 (`docs/adr/0001-mirrors-are-written-not-translated.md`) - but it stays
-gitignored, and `.claude/settings.json` denies reading or writing `.env` and
+gitignored, and in a clone `.claude/settings.json` denies reading or writing `.env` and
 `.env.local` through the file tools, so an agent session cannot spill their
 values into a transcript. The rules are scoped to the tools, not to the shell:
 `cat .env` through Bash is still possible.

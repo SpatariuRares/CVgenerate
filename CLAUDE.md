@@ -4,6 +4,12 @@
 `profiles/*/mirror_*.json` and `output/*.pdf` are generated from it - never edit
 them as the place where a fact lives.**
 
+This repository is the `cvgenerate` Claude Code plugin (`.claude-plugin/`):
+`skills/`, `agents/` and `hooks/hooks.json` load from it, as `cvgenerate:<name>`,
+with `claude --plugin-dir .` or from its marketplace. The career is read from the
+data root (`src/config.py:data_root()`): `CVGENERATE_HOME`, set by `bin/cvgen` and
+the hooks to the folder Claude runs in, else this folder.
+
 If `brain/`, `profiles/base/` or `.venv/` does not exist yet, this is a fresh clone: run
 the `initialize-generator` skill, which creates only what is missing, interviews for
 the career into the vault, and ends with a build.
@@ -12,7 +18,7 @@ Obsidian vault, and the checks resolve links from that vault's root.
 
 To produce or update a CV, use the `cv-da-annuncio` skill: it carries the
 procedure, the two files that must always be written together, and
-`scripts/build.sh`, the supported way to generate the PDFs: it exits 1 on a
+`cvgen build <TAG>` (`bin/cvgen` -> `scripts/build.sh`), the supported way to generate the PDFs: it exits 1 on a
 drifted mirror, a missing photo (when required) or a clipped layout.
 
 Twelve skills serve it and stand on their own. Only `consegna` writes a PDF, and
@@ -60,7 +66,7 @@ only by rebuilding one:
 - `stato-candidature` reconciles `brain/Ads/_Index.md` with what is on disk. It
   is deliberately not a CRM: an outcome is only ever the human's.
 
-Two agents in `.claude/agents/`, both read-only:
+Two agents in `agents/`, both read-only:
 `revisore-candidatura` reviews a finished application the way the person
 receiving it will, before it is sent; `esploratore-repo` greps one repository for
 a list of keywords and returns findings, never a verdict about a gap - that is
@@ -68,10 +74,10 @@ decided once, centrally, because an agent that saw one repo cannot tell
 "absent" from "absent here".
 
 `leggi-risposte`, `debrief-colloquio` and `cerca-annunci` take the argument `auto` for a
-scheduled run (`claude -p "/leggi-risposte auto"`): report only, nothing written into
+scheduled run (`claude -p "/cvgenerate:leggi-risposte auto"`): report only, nothing written into
 `brain/`.
 
-Two hooks in `.claude/settings.json` run from `scripts/hooks/`: one runs the
+Two hooks in `hooks/hooks.json` run from `scripts/hooks/`: one runs the
 number and shape checks the moment a content JSON or its mirror is edited, and
 one runs the evidence check the moment a note in `brain/Skills/`,
 `brain/Achievements/` or `brain/Projects/` is edited, and reminds golden rule 7
@@ -79,8 +85,8 @@ one runs the evidence check the moment a note in `brain/Skills/`,
 never reports another note's problems. They report; they never decide, and they
 fail open.
 
-`.claude/settings.json` also denies reading or writing `.env` through the file
-tools. It does not cover `cat .env` through Bash.
+`.claude/settings.json` denies reading or writing `.env` through the file
+tools, in this clone only: a plugin cannot ship permission rules. It does not cover `cat .env` through Bash.
 
 Python code conventions are in `AGENTS.md`; the domain words (profile, mirror,
 pair, layout, variant, fit) are defined in `CONTEXT.md`; decisions not to

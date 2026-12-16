@@ -1,6 +1,6 @@
 ---
 name: cerca-annunci
-description: Search LinkedIn and Indeed for job ads with JobSpy (scripts/cerca_annunci.py), mark the ones the vault already knows and the internships, and shortlist the rest against brain/Research.md so the human can pick which to turn into an application. Use when asked "cerca annunci", "trovami offerte", "ci sono annunci nuovi?", "cosa c'è in giro", "job search", "find me jobs", "new AI roles in my city", and before cv-da-annuncio when no ad has been pasted yet.
+description: Search LinkedIn and Indeed for job ads with JobSpy (cvgen cerca_annunci.py), mark the ones the vault already knows and the internships, and shortlist the rest against brain/Research.md so the human can pick which to turn into an application. Use when asked "cerca annunci", "trovami offerte", "ci sono annunci nuovi?", "cosa c'è in giro", "job search", "find me jobs", "new AI roles in my city", and before cv-da-annuncio when no ad has been pasted yet.
 ---
 
 # Searching for ads
@@ -17,7 +17,7 @@ them here.
 ## The script
 
 ```bash
-.venv/bin/python scripts/cerca_annunci.py "AI Engineer" "Frontend Developer" \
+cvgen cerca_annunci.py "AI Engineer" "Frontend Developer" \
   --luogo Milano --giorni 7 --csv <scratchpad>/ads.csv
 ```
 

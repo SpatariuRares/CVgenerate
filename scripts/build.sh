@@ -17,9 +17,11 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-# A clone keeps its venv in .venv; a plugin keeps it outside its own cache and
-# names it in CVGENERATE_VENV. The data root comes from CVGENERATE_HOME (src/config.py).
-VENV="${CVGENERATE_VENV:-.venv}"
+# The venv: CVGENERATE_VENV when set, else the data root's .venv (a plugin's
+# user folder, CVGENERATE_HOME in src/config.py), else the code's own .venv.
+VENV="${CVGENERATE_VENV:-}"
+[ -z "$VENV" ] && [ -n "${CVGENERATE_HOME:-}" ] && [ -x "$CVGENERATE_HOME/.venv/bin/python" ] && VENV="$CVGENERATE_HOME/.venv"
+VENV="${VENV:-.venv}"
 PYTHON="python3"
 [ -x "$VENV/bin/python" ] && PYTHON="$VENV/bin/python"
 

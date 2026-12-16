@@ -84,7 +84,7 @@ to send. The ad's note records the language of the form; if the form is in a
 language the CV has no mirror for, say so rather than guessing.
 
 **Write a non-English version from the vault, not by translating the
-English.** Same rule as the CV's mirror (`docs/adr/0001`), and for the same
+English.** Same rule as the CV's mirror (`${CLAUDE_PLUGIN_ROOT}/docs/adr/0001`), and for the same
 reason: if the vault holds the formulation in that language, the stored text
 *is* the letter's text.
 

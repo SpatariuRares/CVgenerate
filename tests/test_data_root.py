@@ -96,3 +96,37 @@ def test_the_launchers_use_the_venv_they_are_given(tmp_path):
     done = _launch("scripts/build.sh", tmp_path, tmp_path, args=["T"],
                    env={"CVGENERATE_VENV": str(venv)})
     assert done.stdout.startswith("fake python generatecv.py T"), done.stdout + done.stderr
+
+
+def _cvgen(args, cwd: Path, **env) -> subprocess.CompletedProcess:
+    """`cvgen` as a skill runs it: from the user's folder, with no CVGENERATE_* set."""
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("CVGENERATE_")}
+    return subprocess.run([str(CODE / "bin" / "cvgen"), *args], cwd=cwd,
+                          env={**clean, "LANGS": "en", **env}, capture_output=True, text=True)
+
+
+def test_cvgen_builds_the_profile_of_the_folder_it_runs_in(tmp_path):
+    write(tmp_path / "profiles" / "T" / "content.json", content_dict())
+    done = _cvgen(["build", "T"], tmp_path)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "output" / "T" / "Ada_Lovelace_CV_EN.pdf").is_file()
+
+
+def test_cvgen_runs_a_check_on_the_folder_it_runs_in(tmp_path):
+    write(tmp_path / "profiles" / "T" / "content.json", content_dict())
+    done = _cvgen(["check_keywords.py", "brain/Ads/ACME.md", "T"], tmp_path)
+    assert "No ATS PDF in output/T/" in done.stdout, done.stdout + done.stderr
+
+
+def test_cvgen_prefers_the_venv_of_the_folder_it_runs_in(tmp_path):
+    fake = write(tmp_path / ".venv" / "bin" / "python", "#!/bin/sh\necho \"fake python $*\"\n")
+    fake.chmod(0o755)
+    done = _cvgen(["check_numbers.py"], tmp_path)
+    assert done.stdout.startswith(f"fake python {CODE / 'scripts' / 'check_numbers.py'}"), \
+        done.stdout + done.stderr
+
+
+def test_cvgen_refuses_an_unknown_command(tmp_path):
+    done = _cvgen(["rm"], tmp_path)
+    assert done.returncode == 2
+    assert "usage: cvgen" in done.stderr

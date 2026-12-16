@@ -113,7 +113,7 @@ per fact, links only to parent and proof.
 
 - **`Skills/<name>.md`**: add the evidence under `## Evidence` as a wikilink to
   the achievement or project, never as prose alone. Golden rule 2 is checked
-  mechanically by `scripts/check_evidence.py`: a note linking no `Achievements/`
+  mechanically by `cvgen check_evidence.py`: a note linking no `Achievements/`
   and no `Projects/` note still fails.
 - **New evidence with no note**: if a repo turns out to be an evidence the vault
   does not have, create `brain/Projects/<name>.md` from
@@ -124,7 +124,7 @@ per fact, links only to parent and proof.
   was really re-read.
 - **A number found in a repo** (downloads, stars, installs) goes in
   `brain/Metrics.md` with its source and date first. Golden rule 1, and
-  `scripts/check_numbers.py` enforces it against the CV afterwards.
+  `cvgen check_numbers.py` enforces it against the CV afterwards.
 - **A question the code cannot answer** goes in `brain/Open questions.md`, not
   into a guess.
 
@@ -132,7 +132,7 @@ per fact, links only to parent and proof.
 
 1. **Take the list to verify.** From an ad's ❌/🟡 rows, from `Gaps.md`, or from
    `Projects/` notes older than ~90 days
-   (`python scripts/check_evidence.py` lists them).
+   (`cvgen check_evidence.py` lists them).
 2. **Alias pass.** Each item through `Skills/_Index.md` first.
 3. **Inventory the repos**, private included.
 4. **Grep for the dependency**, shallow-cloning what needs reading - in

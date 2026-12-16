@@ -85,7 +85,7 @@ def main() -> int:
         print("\n\n".join(failures), file=sys.stderr)
         print(
             "\n[PAIR] Fix the vault first, then the JSON pair - and rebuild with "
-            "`scripts/build.sh`, because a JSON edited without a rebuild is a CV that "
+            "`cvgen build`, because a JSON edited without a rebuild is a CV that "
             "says one thing and ships another.",
             file=sys.stderr,
         )

@@ -21,7 +21,7 @@ prompt that launched the run, or ask for it when run by hand.
 
 Read before starting, and obey: golden rules 1, 5 and 7 in `brain/Home.md`, and
 the section *Writing back into the vault* of
-`.claude/skills/evidenze-da-repo/SKILL.md`. In short:
+`${CLAUDE_PLUGIN_ROOT}/skills/evidenze-da-repo/SKILL.md`. In short:
 
 - a note describes today: rewrite the line that changed, never add a dated
   section or an "update of ..." paragraph;
@@ -89,7 +89,7 @@ vault, where the human reviews them with `git diff`.
 5. **Repos without a note**: non-fork, non-archived repos pushed since the
    previous run that no note points to. Do not create notes (course repos and
    experiments are most of them): list them in the report.
-6. **Check**: `python3 scripts/check_evidence.py` and fix only what this run
+6. **Check**: `cvgen check_evidence.py` and fix only what this run
    broke.
 
 ## Report

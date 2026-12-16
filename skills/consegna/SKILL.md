@@ -40,8 +40,8 @@ check on a CV that will be rebuilt.
 ### 1. The vault, before the artefacts
 
 ```bash
-.venv/bin/python scripts/check_numbers.py profiles/<TAG>/content.json
-.venv/bin/python scripts/check_evidence.py
+cvgen check_numbers.py profiles/<TAG>/content.json
+cvgen check_evidence.py
 ```
 
 Golden rules 1 and 2: every figure traceable to `brain/Metrics.md`, every
@@ -55,7 +55,7 @@ by editing a script - the fix is a decision and decisions live in `brain/`.
 ### 2. The pair has not drifted, and the PDFs are current
 
 ```bash
-scripts/build.sh <TAG>          # LANGS="en it" if the profile has a mirror
+cvgen build <TAG>          # LANGS="en it" if the profile has a mirror
 ```
 
 Rebuild rather than trust what is in `output/<TAG>/`. The PDFs are
@@ -89,7 +89,7 @@ the one attached.
 ### 4. The keywords are in the file a parser reads
 
 ```bash
-.venv/bin/python scripts/check_keywords.py brain/Ads/<company>.md <TAG>
+cvgen check_keywords.py brain/Ads/<company>.md <TAG>
 ```
 
 The one check that reads the artefact instead of the source, and the one most
@@ -156,7 +156,7 @@ the worst possible moment for a long report.
 - Trusting the PDFs in `output/<TAG>/` instead of rebuilding. Determinism is
   what makes the rebuild free; skipping it is what ships a stale CV.
 - Building one variant and calling it done. The gate needs every variant, which
-  is what `scripts/build.sh <TAG>` builds.
+  is what `cvgen build <TAG>` builds.
 - Reading a dirty `git status` as a problem with the build rather than as the
   finding it is.
 - Fixing anything here. This skill reports; the owners are named per step.

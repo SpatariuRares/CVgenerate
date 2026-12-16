@@ -4,7 +4,11 @@
 #
 #   0 9 1 * *  GITHUB_USER=<github-user> /path/to/CVgenerate/scripts/aggiorna-progetti.sh
 #
-# or a launchd agent on macOS running the same command.
+# or a launchd agent on macOS running the same command. With the plugin, the
+# career folder is named and the script is the plugin's copy:
+#
+#   0 9 1 * *  GITHUB_USER=<github-user> CVGENERATE_HOME=/path/to/career \
+#              /path/to/plugin/scripts/aggiorna-progetti.sh
 #
 # GITHUB_USER is the account whose repositories back the Projects/ notes.
 # Edits land uncommitted in brain/; the report goes to a log file (and to a
@@ -16,16 +20,17 @@ if [ -z "${GITHUB_USER:-}" ]; then
   exit 2
 fi
 
-cd "$(dirname "$0")/.." || exit 1
+# The career folder: CVGENERATE_HOME (set by `cvgen`), else the clone itself.
+cd "${CVGENERATE_HOME:-$(dirname "$0")/..}" || exit 1
 LOG_DIR="${AGGIORNA_PROGETTI_LOGS:-$HOME/.local/state/aggiorna-progetti}"
 mkdir -p "$LOG_DIR"
 WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/aggiorna-progetti.XXXXXX")
 LOG="$LOG_DIR/$(date +%Y-%m-%d).md"
 
-claude -p "/aggiorna-progetti WORKDIR=$WORKDIR GITHUB_USER=$GITHUB_USER" \
+claude -p "/cvgenerate:aggiorna-progetti WORKDIR=$WORKDIR GITHUB_USER=$GITHUB_USER" \
   --permission-mode acceptEdits \
   --allowedTools "Read" "Grep" "Glob" "Edit" "Write" "Agent" \
-    "Bash(gh:*)" "Bash(git:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(find:*)" \
+    "Bash(gh:*)" "Bash(git:*)" "Bash(cvgen:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(find:*)" \
     "Bash(grep:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(wc:*)" "Bash(date:*)" \
   > "$LOG" 2>&1
 STATUS=$?

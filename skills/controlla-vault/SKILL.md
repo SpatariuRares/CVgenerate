@@ -10,21 +10,21 @@ machine, and this skill owns running them and - the part a script cannot do -
 deciding what each finding means.
 
 It does **not** generate PDFs. If the audit ends in an edit to a JSON pair, the
-rebuild goes through `scripts/build.sh <TAG>` (see `cv-da-annuncio`), because a
+rebuild goes through `cvgen build <TAG>` (see `cv-da-annuncio`), because a
 JSON edited without a rebuild is a CV that says one thing and ships another.
 
 ## The three checks
 
 ```bash
-python scripts/check_numbers.py     # golden rule 1: every figure in Metrics.md
-python scripts/check_evidence.py    # golden rules 2 and 7: evidence, sediment
-python scripts/check_shape.py profiles/<TAG>/content.json \
+cvgen check_numbers.py     # golden rule 1: every figure in Metrics.md
+cvgen check_evidence.py    # golden rules 2 and 7: evidence, sediment
+cvgen check_shape.py profiles/<TAG>/content.json \
                               profiles/<TAG>/mirror_<lang>.json
 ```
 
 `check_shape.py` is per pair and `build.sh` only runs it for the profile it is
 building, so **the audit is the only place every pair gets compared.** Run it for
-each `profiles/*/content.json` and each of its mirrors, `profiles.example/`
+each `profiles/*/content.json` and each of its mirrors, `${CLAUDE_PLUGIN_ROOT}/profiles.example/`
 excluded.
 
 | Check | Catches | Does not catch |
@@ -68,8 +68,8 @@ it to `evidenze-da-repo`, which looks at the code.
    settle. Wait for the answer.
 4. **Apply**, vault first. A fact changes in `brain/`, and only then in the JSON
    pair that renders it.
-5. **If a JSON pair changed**, rebuild with `scripts/build.sh <TAG>` and, for a
-   tailored CV, re-run `python scripts/check_keywords.py brain/Ads/<company>.md <TAG>`
+5. **If a JSON pair changed**, rebuild with `cvgen build <TAG>` and, for a
+   tailored CV, re-run `cvgen check_keywords.py brain/Ads/<company>.md <TAG>`
    - the PDFs in `output/` must match the JSONs.
 6. **Re-run the three checks** and report the before/after count.
 7. **Hand over:** what was fixed, what is now tracked in `Open questions.md`,

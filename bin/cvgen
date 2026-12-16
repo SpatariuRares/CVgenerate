@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#
+# The one entry point the skills use. A Claude Code plugin puts bin/ on the
+# Bash tool's PATH, so a skill writes `cvgen build ACME` wherever the plugin is
+# installed. The folder it runs in is the data root (brain/, profiles/,
+# output/, config.local.toml) unless CVGENERATE_HOME says otherwise, and that
+# folder's .venv is the interpreter when it has one.
+#
+#   cvgen build [TAG]            -> scripts/build.sh (LANGS works as there)
+#   cvgen <check>.py [args...]   -> scripts/<check>.py
+#   cvgen <job>.sh [args...]     -> scripts/<job>.sh
+set -uo pipefail
+
+CODE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+export CVGENERATE_HOME="${CVGENERATE_HOME:-$PWD}"
+
+usage() {
+    echo "usage: cvgen build [TAG] | cvgen <script>.py [args] | cvgen <script>.sh [args]" >&2
+    echo "scripts: $(cd "$CODE/scripts" && ls -- *.py *.sh | tr '\n' ' ')" >&2
+    exit 2
+}
+
+COMMAND="${1:-}"
+shift || true
+
+case "$COMMAND" in
+    build)
+        exec "$CODE/scripts/build.sh" "$@" ;;
+    */*|"")
+        usage ;;
+    *.py)
+        [ -f "$CODE/scripts/$COMMAND" ] || usage
+        # Same interpreter choice as scripts/build.sh and scripts/hooks/run.sh.
+        VENV="${CVGENERATE_VENV:-}"
+        [ -z "$VENV" ] && [ -x "$CVGENERATE_HOME/.venv/bin/python" ] && VENV="$CVGENERATE_HOME/.venv"
+        VENV="${VENV:-$CODE/.venv}"
+        PYTHON="python3"
+        [ -x "$VENV/bin/python" ] && PYTHON="$VENV/bin/python"
+        exec "$PYTHON" "$CODE/scripts/$COMMAND" "$@" ;;
+    *.sh)
+        [ -f "$CODE/scripts/$COMMAND" ] || usage
+        exec "$CODE/scripts/$COMMAND" "$@" ;;
+    *)
+        usage ;;
+esac

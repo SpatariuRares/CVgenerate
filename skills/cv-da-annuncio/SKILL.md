@@ -13,7 +13,7 @@ rules - those live in the vault and are read from there at the step that needs
 them. If you discover a new constraint while working, write it in `brain/Home.md`,
 not here.
 
-If `brain/` does not exist yet, stop and say so: copy `brain.example/` to
+If `brain/` does not exist yet, stop and say so: copy `${CLAUDE_PLUGIN_ROOT}/brain.example/` to
 `brain/` and fill it in first. Without the vault there is no source of truth, and
 authoring CV content straight into the JSON is exactly what this system exists to
 prevent.
@@ -37,11 +37,11 @@ prevent.
   not a string cache. When a profile has a mirror, write both in the same pass.
 - **The mirror is authoritative for its language.** The translated PDF rebuilds
   `work_experience` and `education` from the mirror alone, and
-  `personal_projects` by index (`src/mirror.py` declares every field). An entry
+  `personal_projects` by index (`${CLAUDE_PLUGIN_ROOT}/src/mirror.py` declares every field). An entry
   missing there does not fall back to English - it vanishes from that PDF.
 - **Write the mirror from the vault, not through a translator.** If the vault is
   written in that language, the stored formulation *is* the text. There is no
-  machine translation (`docs/adr/0001-mirrors-are-written-not-translated.md`):
+  machine translation (`${CLAUDE_PLUGIN_ROOT}/docs/adr/0001-mirrors-are-written-not-translated.md`):
   a missing mirror for a requested language stops the build with an error.
 - **Skill lists are never translated** (`skills_primary`, `skills_secondary`,
   `skills_tertiary`, `name`, project titles, links). They stay as written, and
@@ -56,7 +56,7 @@ prevent.
   profile is `output/base/`. Anything else written for that candidacy - a cover
   letter, the text for a form - goes in the same folder. The tag is the folder,
   never the file name.
-- **Build with `scripts/build.sh <TAG>`**. It checks the content file against
+- **Build with `cvgen build <TAG>`**. It checks the content file against
   its mirrors, builds every variant, and exits 1 on a missing or drifted mirror
   or a clipped layout (the `[WARNING]` lines on stderr say which). English is
   built by default; `LANGS="en it"` adds a language whose mirror exists. The
@@ -64,7 +64,7 @@ prevent.
 - It also prints `[SPACE]` lines with the room left in each column. Read them
   before proposing to add anything: 2 mm left means no new bullet fits.
 - **Verify the keyword table against the artifact**, not against the vault:
-  `python scripts/check_keywords.py brain/Ads/<company>.md <TAG>` extracts
+  `cvgen check_keywords.py brain/Ads/<company>.md <TAG>` extracts
   the text of the ATS PDFs and reports which claimed keywords are really there.
   A row describing a capability rather than a searchable string is marked
   `sì (concetto)` in the note's last column and is listed, not matched.
@@ -104,7 +104,7 @@ prevent.
 9. **Audit, then build.** `controlla-vault` first - it checks every figure
    against `brain/Metrics.md` and every skill against its evidence, which is
    cheaper before the PDFs exist than after. Then
-   **`scripts/build.sh <COMPANY>`**; on exit 1, cut and rerun - see below.
+   **`cvgen build <COMPANY>`**; on exit 1, cut and rerun - see below.
    Then run `check_keywords.py` against the ad's note: a keyword the note claims
    but the PDF does not contain is an inconsistency, and inconsistencies get
    resolved, not chosen - either the exact string goes in the CV, or the claim

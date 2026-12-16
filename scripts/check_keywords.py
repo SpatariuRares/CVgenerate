@@ -87,7 +87,7 @@ def main(note, tag):
     pdfs = profile.ats_pdfs()
     if not pdfs:
         print(f"[KEYWORDS] No ATS PDF in {profile.output_dir.relative_to(ROOT)}/ - "
-              f"run scripts/build.sh {tag} first.")
+              f"run `cvgen build {tag}` first.")
         return 2
     texts = {lang: pdf_text(path) for lang, path in pdfs.items()}
 
