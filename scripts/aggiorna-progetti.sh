@@ -21,13 +21,22 @@ if [ -z "${GITHUB_USER:-}" ]; then
 fi
 
 # The career folder: CVGENERATE_HOME (set by `cvgen`), else the clone itself.
-cd "${CVGENERATE_HOME:-$(dirname "$0")/..}" || exit 1
+# A clone is also the plugin, loaded in place: an installed plugin is not.
+CODE="$(cd "$(dirname "$0")/.." && pwd)"
+PLUGIN=()
+if [ -n "${CVGENERATE_HOME:-}" ]; then
+  cd "$CVGENERATE_HOME" || exit 1
+else
+  cd "$CODE" || exit 1
+  PLUGIN=(--plugin-dir "$CODE")
+fi
 LOG_DIR="${AGGIORNA_PROGETTI_LOGS:-$HOME/.local/state/aggiorna-progetti}"
 mkdir -p "$LOG_DIR"
 WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/aggiorna-progetti.XXXXXX")
 LOG="$LOG_DIR/$(date +%Y-%m-%d).md"
 
 claude -p "/cvgenerate:aggiorna-progetti WORKDIR=$WORKDIR GITHUB_USER=$GITHUB_USER" \
+  ${PLUGIN[@]+"${PLUGIN[@]}"} \
   --permission-mode acceptEdits \
   --allowedTools "Read" "Grep" "Glob" "Edit" "Write" "Agent" \
     "Bash(gh:*)" "Bash(git:*)" "Bash(cvgen:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(find:*)" \

@@ -213,7 +213,7 @@ Only report these; installing them is the human's call.
 | Tool | Needed by | Check |
 |---|---|---|
 | `gh`, logged in | `evidenze-da-repo`, `aggiorna-progetti`, the `esploratore-repo` agent: they read the GitHub repos as evidence | `gh auth status` |
-| `claude` CLI | `cvgen aggiorna-progetti.sh`, the monthly unattended run, scheduled with `GITHUB_USER=<github-user>` | `command -v claude` |
+| `claude` CLI | `aggiorna-progetti.sh`, the monthly unattended run: a cron or launchd line `GITHUB_USER=<github-user> CVGENERATE_HOME="<this folder>" "${CLAUDE_PLUGIN_ROOT}/scripts/aggiorna-progetti.sh"` (`cvgen` is on the PATH only inside Claude Code, never in a scheduler; the plugin path changes with each plugin update, so the line is re-pointed after one) | `command -v claude` |
 | Web search in the session | `indagine-azienda` | - |
 
 The GitHub user the skills ask for is the one in the GitHub row of

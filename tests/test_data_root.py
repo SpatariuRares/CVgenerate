@@ -130,3 +130,55 @@ def test_cvgen_refuses_an_unknown_command(tmp_path):
     done = _cvgen(["rm"], tmp_path)
     assert done.returncode == 2
     assert "usage: cvgen" in done.stderr
+
+
+def test_cvgen_finds_the_career_folder_from_a_subfolder(tmp_path):
+    write(tmp_path / "profiles" / "T" / "content.json", content_dict())
+    (tmp_path / "brain" / "Ads").mkdir(parents=True)
+    done = _cvgen(["build", "T"], tmp_path / "brain" / "Ads")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "output" / "T" / "Ada_Lovelace_CV_EN.pdf").is_file()
+    assert not (tmp_path / "brain" / "Ads" / "output").exists()
+
+
+def test_a_build_without_the_requirements_says_how_to_get_them(tmp_path):
+    write(tmp_path / "profiles" / "T" / "content.json", content_dict())
+    bare = write(tmp_path / "venv" / "bin" / "python", "#!/bin/sh\nexit 1\n")
+    bare.chmod(0o755)
+    done = _cvgen(["build", "T"], tmp_path, CVGENERATE_VENV=str(tmp_path / "venv"))
+    assert done.returncode == 1
+    assert "initialize-generator" in done.stderr and "requirements.txt" in done.stderr, done.stderr
+    assert "Traceback" not in done.stderr
+
+
+def _fake_claude(tmp_path: Path) -> dict:
+    """A `claude` on PATH that records where it ran and with what."""
+    bin_dir = tmp_path / "fakebin"
+    fake = write(bin_dir / "claude", f'#!/bin/sh\n{{ pwd; printf "%s\\n" "$@"; }} > "{tmp_path}/claude.log"\n')
+    fake.chmod(0o755)
+    for quiet in ("osascript", "notify-send"):  # no desktop notification from a test
+        write(bin_dir / quiet, "#!/bin/sh\nexit 0\n").chmod(0o755)
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("CVGENERATE_")}
+    return {**clean, "PATH": f"{bin_dir}:{os.environ['PATH']}", "GITHUB_USER": "ada",
+            "AGGIORNA_PROGETTI_LOGS": str(tmp_path / "logs")}
+
+
+def test_the_monthly_job_from_a_clone_loads_the_clone_as_the_plugin(tmp_path):
+    env = _fake_claude(tmp_path)
+    subprocess.run([str(CODE / "scripts" / "aggiorna-progetti.sh")], env=env, check=False,
+                   capture_output=True, text=True)
+    log = (tmp_path / "claude.log").read_text().splitlines()
+    assert log[0] == str(CODE)
+    assert log[log.index("--plugin-dir") + 1] == str(CODE)
+
+
+def test_the_monthly_job_for_a_career_folder_runs_there(tmp_path):
+    env = _fake_claude(tmp_path)
+    home = tmp_path / "career"
+    home.mkdir()
+    subprocess.run([str(CODE / "scripts" / "aggiorna-progetti.sh")],
+                   env={**env, "CVGENERATE_HOME": str(home)}, check=False,
+                   capture_output=True, text=True)
+    log = (tmp_path / "claude.log").read_text().splitlines()
+    assert log[0] == str(home.resolve())
+    assert "--plugin-dir" not in log

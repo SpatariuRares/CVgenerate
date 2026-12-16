@@ -25,6 +25,13 @@ VENV="${VENV:-.venv}"
 PYTHON="python3"
 [ -x "$VENV/bin/python" ] && PYTHON="$VENV/bin/python"
 
+if ! "$PYTHON" -c "import fpdf, PIL" >/dev/null 2>&1; then
+    echo "[BUILD] $PYTHON cannot import the generator's requirements. Run the" \
+         "cvgenerate:initialize-generator skill, or in ${CVGENERATE_HOME:-$PWD}:" \
+         "python3 -m venv .venv && .venv/bin/python -m pip install -r $PWD/requirements.txt" >&2
+    exit 1
+fi
+
 # shellcheck disable=SC2086  # LANGS is a space-separated list on purpose
 # Without LANGS, generatecv.py builds default_langs from config.local.toml
 # (src/config.py:DEFAULT_LANGS when it is absent).
