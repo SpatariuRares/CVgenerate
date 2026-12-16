@@ -258,6 +258,7 @@ def test_cvgen_adopts_a_vault_only_career_from_a_subfolder(tmp_path):
 
 def test_cvgen_adopts_a_vault_without_home_md_from_a_subfolder(tmp_path):
     (tmp_path / "brain" / "Projects").mkdir(parents=True)  # a vault built by hand
+    (tmp_path / "brain" / "Experience").mkdir()
     _fake_venv(tmp_path, "career python")
     done = _cvgen(["check_numbers.py"], tmp_path / "brain" / "Projects")
     assert done.stdout.startswith("career python"), done.stdout + done.stderr
@@ -369,3 +370,49 @@ def test_a_hook_with_nothing_to_say_prints_nothing(tmp_path):
     done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_vault_note.py"],
                    input=payload)
     assert (done.returncode, done.stdout) == (0, "")
+
+
+def test_cvgen_does_not_adopt_an_ancestor_with_one_vault_like_folder(tmp_path):
+    # brain/skills/ alone is a coincidence - on a case-insensitive disk too.
+    (tmp_path / "brain" / "skills").mkdir(parents=True)
+    _fake_venv(tmp_path, "ancestor python")
+    new = tmp_path / "new-career"
+    _fake_venv(new, "new python")
+    done = _cvgen(["check_numbers.py"], new)
+    assert done.stdout.startswith("new python"), done.stdout + done.stderr
+
+
+def _career_with_a_figure(tmp_path: Path) -> Path:
+    home = tmp_path / "career"
+    shutil.copytree(CODE / "brain.example", home / "brain")
+    with (home / "brain" / "Metrics.md").open("a", encoding="utf-8") as metrics:
+        metrics.write("| **12** services | [[Achievements/X]] | direct experience | ✅ |\n")
+    return home
+
+
+def test_a_failing_pair_hands_claude_its_notes_and_its_failure_on_stderr(tmp_path):
+    home = _career_with_a_figure(tmp_path)
+    content = content_dict()
+    content["work_experience"][0]["description"] = ["Cut release time by 37%."]
+    path = write(home / "profiles" / "T" / "content.json", content)  # and no mirror_it.json
+    done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_json_pair.py"],
+                   input=json.dumps({"tool_input": {"file_path": str(path)}}))
+    assert (done.returncode, done.stdout) == (2, "")
+    note = done.stderr.index("[PAIR] profiles/T/mirror_it.json does not exist yet")
+    failure = done.stderr.index("UNEXPLAINED 37%")
+    verdict = done.stderr.index("[PAIR] Fix the vault first")
+    assert note < failure < verdict
+
+
+def test_a_failing_note_hands_claude_its_notes_and_its_problem_on_stderr(tmp_path):
+    home = tmp_path / "career"
+    shutil.copytree(CODE / "brain.example", home / "brain")
+    note = write(home / "brain" / "Skills" / "Rust.md",
+                 "---\ntipo: skill\n---\n# Rust\n\n[[Home]] and [[Home]]\n")
+    done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_vault_note.py"],
+                   input=json.dumps({"tool_input": {"file_path": str(note)}}))
+    assert (done.returncode, done.stdout) == (2, "")
+    sediment = done.stderr.index("[VAULT] Golden rule 7, Skills/Rust.md")
+    problem = done.stderr.index("no evidence")
+    verdict = done.stderr.index("[VAULT] Golden rule 2.")
+    assert sediment < problem < verdict

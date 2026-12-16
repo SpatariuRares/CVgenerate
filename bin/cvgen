@@ -16,18 +16,20 @@ unset CDPATH
 CODE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # The career folder is the nearest one, from here up, holding a vault
-# (brain/ with Home.md or one of its folders) or a profile
+# (brain/ with Home.md, or at least two of its folders) or a profile
 # (profiles/<TAG>/content.json): a skill that has
 # cd'ed into brain/Ads/ still builds the career. A bare brain/ or profiles/ is
 # not enough - on a case-insensitive disk the vault's own Profiles/ answers to
 # "profiles", and an unrelated folder up the tree may have one too. With no
 # career anywhere up (a folder not initialized yet), it is this one.
 is_career() {
-    local content part
+    local content part parts=0
     [ -f "$1/brain/Home.md" ] && return 0
+    # One vault-like folder (a stray brain/skills/) is a coincidence; two are a vault.
     for part in Projects Experience Achievements Skills; do
-        [ -d "$1/brain/$part" ] && return 0
+        [ -d "$1/brain/$part" ] && parts=$((parts + 1))
     done
+    [ "$parts" -ge 2 ] && return 0
     for content in "$1"/profiles/*/content.json; do
         [ -f "$content" ] && return 0
     done
