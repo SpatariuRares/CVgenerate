@@ -14,6 +14,8 @@
 # Edits land uncommitted in brain/; the report goes to a log file (and to a
 # desktop notification when osascript or notify-send is available).
 set -u
+# A CDPATH would let `cd` resolve a relative folder somewhere else - and echo it.
+unset CDPATH
 
 if [ -z "${GITHUB_USER:-}" ]; then
   echo "aggiorna-progetti: set GITHUB_USER to the GitHub account that owns the repos" >&2

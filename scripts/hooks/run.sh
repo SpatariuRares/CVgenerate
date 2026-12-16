@@ -10,6 +10,8 @@
 # never be the reason a session stops working: anything unexpected here exits 0
 # and lets the tool call through.
 set -u
+# A CDPATH would let `cd` resolve a relative folder somewhere else - and echo it.
+unset CDPATH
 
 # A relative career folder means relative to here, before the cd below; one
 # that does not exist turns the hook off rather than failing the tool call.

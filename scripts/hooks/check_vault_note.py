@@ -38,6 +38,8 @@ import json
 import sys
 from pathlib import Path
 
+from context import tell_claude
+
 CODE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(CODE), str(CODE / "scripts")]
 
@@ -62,40 +64,41 @@ def main() -> int:
     if vault.relative(edited) is None:
         return 0
 
+    notes = []
     try:
         found = check_evidence.sediment(vault, edited)
     except Exception:
         found = []
     if found:
-        print(f"[VAULT] Golden rule 7, {vault.relative(edited)}: {'; '.join(found)}. "
-              "Rewrite the current state in place and link only parent and proof.")
+        notes.append(f"[VAULT] Golden rule 7, {vault.relative(edited)}: {'; '.join(found)}. "
+                     "Rewrite the current state in place and link only parent and proof.")
 
     if not vault.in_evidence_graph(edited):
-        return 0
+        return tell_claude(notes)
 
     try:
         _, problems = check_evidence.audit(vault, Profile.all(root))
     except Exception as exc:
         # An unreadable run is not a verdict: say so and let the call through
         # rather than blocking on a guess.
-        print(f"[VAULT] check_evidence.py could not run: {exc}")
-        return 0
+        notes.append(f"[VAULT] check_evidence.py could not run: {exc}")
+        return tell_claude(notes)
     if not problems:
-        return 0
+        return tell_claude(notes)
 
     def line(problem):
         return f"  ✗ {problem.kind:<22} {problem.detail}"
 
     mine = [p for p in problems if p.note is not None and p.note.resolve() == edited]
     if not mine:
-        print(
+        notes.append(
             f"[VAULT] {edited.relative_to(root)} is fine. The vault has {len(problems)} "
             "pre-existing problem(s) elsewhere - run the `controlla-vault` skill when you "
             "want them:\n" + "\n".join(line(p) for p in problems),
         )
-        return 0
+        return tell_claude(notes)
 
-    print("\n".join(line(p) for p in mine), file=sys.stderr)
+    print("\n\n".join(notes + ["\n".join(line(p) for p in mine)]), file=sys.stderr)
     print(
         f"\n[VAULT] Golden rule 2. A skill with no evidence either gets one, gets a "
         f"line in brain/Domande aperte.md saying it is missing - then it is tracked, "

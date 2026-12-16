@@ -14,6 +14,8 @@
 # four renders, and the verdict as an exit code. This only picks the
 # interpreter and passes the tag along.
 set -uo pipefail
+# A CDPATH would let `cd` resolve a relative folder somewhere else - and echo it.
+unset CDPATH
 
 # A relative career folder means relative to here, before any cd below.
 if [ -n "${CVGENERATE_HOME:-}" ]; then

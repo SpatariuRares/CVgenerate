@@ -17,7 +17,9 @@
 - `scripts/hooks/` holds the two Claude Code hooks registered in
   `hooks/hooks.json`, plus `run.sh`, which picks the interpreter. They use
   the standard library only and are designed to fail open: anything unexpected
-  exits 0 rather than blocking a session.
+  exits 0 rather than blocking a session. A note for Claude goes through
+  `scripts/hooks/context.py:tell_claude()`: the plain stdout of a PostToolUse hook
+  that exits 0 never reaches the model. A failure exits 2 with the text on stderr.
 - `skills/`, `agents/` and `hooks/` hold the agent half of the workflow, shipped
   as the `cvgenerate` Claude Code plugin (`.claude-plugin/`; see `CLAUDE.md`).
   `bin/cvgen` is the skills' entry point to `scripts/`.

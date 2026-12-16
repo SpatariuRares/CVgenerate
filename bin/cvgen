@@ -10,18 +10,24 @@
 #   cvgen <check>.py [args...]   -> scripts/<check>.py
 #   cvgen <job>.sh [args...]     -> scripts/<job>.sh
 set -uo pipefail
+# A CDPATH would let `cd` resolve a relative folder somewhere else - and echo it.
+unset CDPATH
 
 CODE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # The career folder is the nearest one, from here up, holding a vault
-# (brain/Home.md) or a profile (profiles/<TAG>/content.json): a skill that has
+# (brain/ with Home.md or one of its folders) or a profile
+# (profiles/<TAG>/content.json): a skill that has
 # cd'ed into brain/Ads/ still builds the career. A bare brain/ or profiles/ is
 # not enough - on a case-insensitive disk the vault's own Profiles/ answers to
 # "profiles", and an unrelated folder up the tree may have one too. With no
 # career anywhere up (a folder not initialized yet), it is this one.
 is_career() {
-    local content
+    local content part
     [ -f "$1/brain/Home.md" ] && return 0
+    for part in Projects Experience Achievements Skills; do
+        [ -d "$1/brain/$part" ] && return 0
+    done
     for content in "$1"/profiles/*/content.json; do
         [ -f "$content" ] && return 0
     done

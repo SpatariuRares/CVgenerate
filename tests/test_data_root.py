@@ -84,7 +84,8 @@ def test_a_hook_checks_the_note_in_the_data_root(tmp_path):
     done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_vault_note.py"],
                    input=payload)
     assert done.returncode == 0
-    assert "[VAULT] Golden rule 7, Projects/Twice.md: 1 note(s) linked more than once" in done.stdout, done.stdout
+    assert "[VAULT] Golden rule 7, Projects/Twice.md: 1 note(s) linked more than once" \
+        in _context_for_claude(done), done.stdout
 
 
 def test_the_launchers_use_the_venv_they_are_given(tmp_path):
@@ -241,3 +242,130 @@ def test_cvgen_does_not_adopt_an_ancestor_that_merely_has_a_profiles_folder(tmp_
     new.mkdir()
     _cvgen(["check_numbers.py"], new)
     assert not marker.exists()
+
+
+def _fake_venv(folder: Path, says: str) -> None:
+    """A .venv whose python only prints who it is and what it was asked to run."""
+    write(folder / ".venv" / "bin" / "python", f'#!/bin/sh\necho "{says} $*"\n').chmod(0o755)
+
+
+def test_cvgen_adopts_a_vault_only_career_from_a_subfolder(tmp_path):
+    shutil.copytree(CODE / "brain.example", tmp_path / "brain")  # no profile built yet
+    _fake_venv(tmp_path, "career python")
+    done = _cvgen(["check_numbers.py"], tmp_path / "brain" / "Projects")
+    assert done.stdout.startswith("career python"), done.stdout + done.stderr
+
+
+def test_cvgen_adopts_a_vault_without_home_md_from_a_subfolder(tmp_path):
+    (tmp_path / "brain" / "Projects").mkdir(parents=True)  # a vault built by hand
+    _fake_venv(tmp_path, "career python")
+    done = _cvgen(["check_numbers.py"], tmp_path / "brain" / "Projects")
+    assert done.stdout.startswith("career python"), done.stdout + done.stderr
+
+
+def test_cvgen_in_an_uninitialized_folder_stays_there(tmp_path):
+    (tmp_path / "profiles").mkdir()  # an unrelated ancestor with an empty profiles/
+    _fake_venv(tmp_path, "ancestor python")
+    new = tmp_path / "new-career"
+    _fake_venv(new, "new python")
+    done = _cvgen(["check_numbers.py"], new)
+    assert done.stdout.startswith("new python"), done.stdout + done.stderr
+
+
+def test_a_cdpath_does_not_move_the_career_folder(tmp_path):
+    decoy = tmp_path / "decoy"
+    write(decoy / "career" / "profiles" / "T" / "content.json", content_dict())
+    here = tmp_path / "here"
+    write(here / "career" / "profiles" / "T" / "content.json", content_dict())
+    for launcher in (["bin/cvgen", "build", "T"], ["scripts/build.sh", "T"]):
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("CVGENERATE_")}
+        done = subprocess.run([str(CODE / launcher[0]), *launcher[1:]], cwd=here,
+                              env={**clean, "LANGS": "en", "CDPATH": str(decoy),
+                                   "CVGENERATE_HOME": "career"},
+                              capture_output=True, text=True)
+        assert done.returncode == 0, launcher[0] + done.stdout + done.stderr
+        assert (here / "career" / "output" / "T").is_dir(), launcher[0]
+        assert not (decoy / "career" / "output").exists(), launcher[0]
+        shutil.rmtree(here / "career" / "output")
+
+
+def test_a_hook_with_a_missing_career_folder_stays_silent(tmp_path):
+    payload = json.dumps({"tool_input": {"file_path": str(tmp_path / "x.md")}})
+    done = _launch("scripts/hooks/run.sh", tmp_path / "nowhere", tmp_path,
+                   args=["check_vault_note.py"], input=payload)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+
+
+def _module_files(path: Path):
+    """(module name, the repo file it is when it is one) for each import in `path`."""
+    import ast
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names = [(a.name, 0) for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            # `from src import mirror` may name submodules: try each as one.
+            names = [(base, node.level)] + [(f"{base}.{a.name}" if base else a.name, node.level)
+                                            for a in node.names]
+        else:
+            continue
+        for i, (name, level) in enumerate(names):
+            parts = name.split(".")
+            if level:
+                candidates = [path.parent.joinpath(*parts).with_suffix(".py")]
+            else:
+                # A script's own folder is first on its sys.path.
+                candidates = [path.parent.joinpath(*parts).with_suffix(".py"),
+                              CODE.joinpath(*parts).with_suffix(".py"),
+                              CODE / "scripts" / f"{name}.py",
+                              CODE.joinpath(*parts) / "__init__.py"]
+            found = next((c for c in candidates if c.is_file()), None)
+            if i and not found:  # `from x import y` where y is a name, not a submodule
+                continue
+            yield name, level, found
+
+
+def test_the_hooks_import_the_standard_library_only():
+    # run.sh may run them on a bare python3: nothing they reach may need the venv.
+    seen, todo, outside = set(), sorted((CODE / "scripts" / "hooks").glob("*.py")), []
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        for name, level, found in _module_files(path):
+            if found:
+                todo.append(found)
+            elif not level and name.split(".")[0] not in sys.stdlib_module_names:
+                outside.append(f"{path.relative_to(CODE)}: {name}")
+    for module in ("mirror", "profile", "vault", "config", "models"):
+        assert CODE / "src" / f"{module}.py" in seen, module
+    assert outside == []
+
+
+def _context_for_claude(done: subprocess.CompletedProcess) -> str:
+    """What a PostToolUse hook that exits 0 hands Claude: plain stdout never reaches it."""
+    assert done.returncode == 0, done.stderr
+    out = json.loads(done.stdout)["hookSpecificOutput"]
+    assert out["hookEventName"] == "PostToolUse"
+    return out["additionalContext"]
+
+
+def test_the_pair_hook_tells_claude_about_a_missing_mirror(tmp_path):
+    home = tmp_path / "career"
+    shutil.copytree(CODE / "brain.example", home / "brain")
+    content = write(home / "profiles" / "T" / "content.json", content_dict())
+    payload = json.dumps({"tool_input": {"file_path": str(content)}})
+    done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_json_pair.py"],
+                   input=payload)
+    assert "[PAIR] profiles/T/mirror_it.json does not exist yet" in _context_for_claude(done)
+
+
+def test_a_hook_with_nothing_to_say_prints_nothing(tmp_path):
+    home = tmp_path / "career"
+    shutil.copytree(CODE / "brain.example", home / "brain")
+    note = write(home / "brain" / "Projects" / "Clean.md", "# Clean\n\n[[Home]]\n")
+    payload = json.dumps({"tool_input": {"file_path": str(note)}})
+    done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_vault_note.py"],
+                   input=payload)
+    assert (done.returncode, done.stdout) == (0, "")

@@ -27,6 +27,8 @@ import json
 import sys
 from pathlib import Path
 
+from context import tell_claude
+
 CODE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(CODE), str(CODE / "scripts")]
 
@@ -57,7 +59,7 @@ def main() -> int:
     if profile is None or not profile.content.exists():
         return 0
 
-    failures = []
+    failures, notes = [], []
 
     code, out = numbers(profile.content)
     if code:
@@ -72,9 +74,9 @@ def main() -> int:
         if code:
             failures.append(out)
         elif "\n" in out:   # values the mirror carries that no PDF shows
-            print(out)
+            notes.append(out)
     if not italian.exists():
-        print(
+        notes.append(
             f"[PAIR] {italian.relative_to(root)} does not exist yet. The two files move "
             "together: the mirror is a full copy of the CV in Italian, written from the "
             "vault, and the Italian PDF is built from it by index - an entry missing "
@@ -82,7 +84,7 @@ def main() -> int:
         )
 
     if failures:
-        print("\n\n".join(failures), file=sys.stderr)
+        print("\n\n".join(notes + failures), file=sys.stderr)
         print(
             "\n[PAIR] Fix the vault first, then the JSON pair - and rebuild with "
             "`cvgen build`, because a JSON edited without a rebuild is a CV that "
@@ -91,7 +93,7 @@ def main() -> int:
         )
         return 2
 
-    return 0
+    return tell_claude(notes)
 
 
 if __name__ == "__main__":
