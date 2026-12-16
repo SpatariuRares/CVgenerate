@@ -373,8 +373,9 @@ def test_a_hook_with_nothing_to_say_prints_nothing(tmp_path):
 
 
 def test_cvgen_does_not_adopt_an_ancestor_with_one_vault_like_folder(tmp_path):
-    # brain/skills/ alone is a coincidence - on a case-insensitive disk too.
-    (tmp_path / "brain" / "skills").mkdir(parents=True)
+    # One vault folder alone, Home.md absent, is a coincidence, not a vault: the
+    # deliberate price is that a hand-built vault needs two of them.
+    (tmp_path / "brain" / "Skills").mkdir(parents=True)
     _fake_venv(tmp_path, "ancestor python")
     new = tmp_path / "new-career"
     _fake_venv(new, "new python")
