@@ -278,5 +278,7 @@ scripts/build.sh            # exit 0, no [WARNING]
 
 `src/build.py`, `profile.py`, `mirror.py`, `render.py`, `vault.py` and the
 checks are kept identical to the private repository this one is published
-from; what differs lives in `src/config.py` (output naming, default languages,
-whether the photo is required, the hints for a missing file).
+from, `src/config.py` included. What differs per machine (output naming, default
+languages, whether the photo is required, the hints for a missing file) goes in an
+optional, gitignored `config.local.toml` at the project root; `src/config.py`
+holds the defaults and lists its keys.

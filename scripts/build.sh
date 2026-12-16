@@ -8,7 +8,7 @@
 #   LANGS=en scripts/build.sh AI  -> only the English pair
 #
 # The folder carries which profile it is; the file names inside it follow
-# PDF_STEM in src/config.py.
+# pdf_stem in config.local.toml (PDF_STEM in src/config.py when it is absent).
 #
 # Everything happens in src/build.py - the mirror shape check, the photo, the
 # four renders, and the verdict as an exit code. This only picks the
@@ -21,5 +21,6 @@ PYTHON="python3"
 [ -x ".venv/bin/python" ] && PYTHON=".venv/bin/python"
 
 # shellcheck disable=SC2086  # LANGS is a space-separated list on purpose
-# Without LANGS, generatecv.py builds the languages in src/config.py:DEFAULT_LANGS.
+# Without LANGS, generatecv.py builds default_langs from config.local.toml
+# (src/config.py:DEFAULT_LANGS when it is absent).
 exec "$PYTHON" generatecv.py ${1:+"$1"} ${LANGS:+--lang $LANGS}

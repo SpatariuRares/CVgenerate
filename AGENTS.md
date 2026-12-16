@@ -55,7 +55,8 @@ one module: a path in `profile.py`, a field rule in `mirror.py`, a vault dialect
 in `vault.py`. A script or hook asks that module instead of rebuilding the
 convention, and imports the repo by putting the root on `sys.path`. Those
 modules are kept identical to the private repository this one is published
-from; what differs between the two lives in `src/config.py`.
+from, `src/config.py` included; what differs per machine lives in the gitignored
+`config.local.toml`, whose keys and defaults are listed in `src/config.py`.
 
 Use `snake_case` for functions, variables, and module-level constants. Use
 `PascalCase` for dataclasses and model types such as `CVData` and

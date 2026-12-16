@@ -14,6 +14,9 @@ assets/photos/
 # this repo.
 /brain
 
+# Per-machine settings: see LOCAL_CONFIG in src/config.py.
+config.local.toml
+
 # Secrets: nothing in the pipeline reads them, but keep them out regardless.
 .env
 .env.local

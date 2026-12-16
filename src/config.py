@@ -106,10 +106,14 @@ PHOTO_DIR = os.path.join(PROJECT_ROOT, 'assets', 'photos')
 PHOTO_DEFAULT_NAME = 'photo'
 PHOTO_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.webp')
 
-# What differs between this repository and the private one it is published
-# from. Everything else in src/ and scripts/ is kept identical in both, so a
-# change ports by copying.
-#
+# Per-machine settings. The values below are the public defaults; a
+# `config.local.toml` at the project root overrides any of them, so this file
+# stays identical in every copy of the generator and a change ports by copying.
+# Keys are the lowercase names: pdf_stem, default_langs, photo_required,
+# missing_content_hint, missing_mirror_hint. An unknown key or a wrong type
+# stops the build instead of being ignored.
+LOCAL_CONFIG = os.path.join(PROJECT_ROOT, 'config.local.toml')
+
 # The PDFs: one folder per profile (`output/ACME/`). None names each file after
 # the CV's own `name` field (`Your_Name_CV_EN.pdf`), so the tag never reaches the
 # recruiter; a string fixes the stem instead.
@@ -124,3 +128,32 @@ MISSING_CONTENT_HINT = ("Copy the template to start: "
                         "cp -r profiles/example profiles/base")
 MISSING_MIRROR_HINT = ("Write it by hand from the vault - it is a full copy of the CV, "
                        "language {lang}, not a translation cache: see docs/adr/0001.")
+
+_LOCAL_KEYS = {
+    'pdf_stem': str,
+    'default_langs': list,
+    'photo_required': bool,
+    'missing_content_hint': str,
+    'missing_mirror_hint': str,
+}
+
+
+def local_settings(path):
+    """The overrides in `path`, as {CONSTANT_NAME: value}; {} when it is absent."""
+    if not os.path.isfile(path):
+        return {}
+    import tomllib  # Python 3.11+, needed only when a local file exists
+    with open(path, 'rb') as f:
+        data = tomllib.load(f)
+    settings = {}
+    for key, value in data.items():
+        kind = _LOCAL_KEYS.get(key)
+        if kind is None:
+            raise ValueError(f"{path}: unknown key '{key}' (known: {', '.join(_LOCAL_KEYS)})")
+        if not isinstance(value, kind) or (kind is list and not all(isinstance(v, str) for v in value)):
+            raise ValueError(f"{path}: '{key}' must be {'a list of strings' if kind is list else kind.__name__}")
+        settings[key.upper()] = tuple(value) if kind is list else value
+    return settings
+
+
+globals().update(local_settings(LOCAL_CONFIG))
