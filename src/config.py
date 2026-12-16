@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Tuple
 import os
 import time
@@ -101,7 +102,20 @@ def pdf_creation_date(source_file: str = "") -> datetime:
     return datetime.fromtimestamp(stamp, timezone.utc)
 
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(__file__))
+CODE_ROOT = Path(__file__).resolve().parent.parent
+
+
+def data_root() -> Path:
+    """Where the career lives: brain/, profiles/, output/, assets/photos/, config.local.toml.
+
+    A clone keeps it next to the code. A Claude Code plugin installs the code in
+    its own cache and sets CVGENERATE_HOME to the user's folder instead.
+    """
+    home = os.environ.get('CVGENERATE_HOME', '').strip()
+    return Path(home).expanduser().resolve() if home else CODE_ROOT
+
+
+PROJECT_ROOT = str(data_root())
 PHOTO_DIR = os.path.join(PROJECT_ROOT, 'assets', 'photos')
 PHOTO_DEFAULT_NAME = 'photo'
 PHOTO_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.webp')

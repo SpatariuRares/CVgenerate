@@ -38,8 +38,8 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+CODE = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(CODE), str(CODE / "scripts")]
 
 
 def main() -> int:
@@ -48,6 +48,8 @@ def main() -> int:
         import check_evidence
         from src.profile import Profile
         from src.vault import Vault
+        from src.config import data_root
+        root = data_root()
     except Exception:
         return 0
 
@@ -55,7 +57,7 @@ def main() -> int:
     if not raw:
         return 0
 
-    vault = Vault.find(ROOT)
+    vault = Vault.find(root)
     edited = Path(raw).resolve()
     if vault.relative(edited) is None:
         return 0
@@ -72,7 +74,7 @@ def main() -> int:
         return 0
 
     try:
-        _, problems = check_evidence.audit(vault, Profile.all(ROOT))
+        _, problems = check_evidence.audit(vault, Profile.all(root))
     except Exception as exc:
         # An unreadable run is not a verdict: say so and let the call through
         # rather than blocking on a guess.
@@ -87,7 +89,7 @@ def main() -> int:
     mine = [p for p in problems if p.note is not None and p.note.resolve() == edited]
     if not mine:
         print(
-            f"[VAULT] {edited.relative_to(ROOT)} is fine. The vault has {len(problems)} "
+            f"[VAULT] {edited.relative_to(root)} is fine. The vault has {len(problems)} "
             "pre-existing problem(s) elsewhere - run the `controlla-vault` skill when you "
             "want them:\n" + "\n".join(line(p) for p in problems),
         )

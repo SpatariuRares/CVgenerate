@@ -24,8 +24,12 @@ import sys
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+CODE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(CODE))
+
+from src.config import data_root  # noqa: E402
+
+ROOT = data_root()
 
 from src.vault import Vault, is_template, normalise  # noqa: E402
 

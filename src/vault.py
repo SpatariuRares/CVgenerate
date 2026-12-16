@@ -17,7 +17,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-ROOT = Path(__file__).resolve().parent.parent
+from .config import data_root
+
+ROOT = data_root()
 
 VAULT_DIRS = ("brain", "brain.example")
 METRICS_FILES = ("Metriche.md", "Metrics.md")

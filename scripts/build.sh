@@ -17,8 +17,11 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
+# A clone keeps its venv in .venv; a plugin keeps it outside its own cache and
+# names it in CVGENERATE_VENV. The data root comes from CVGENERATE_HOME (src/config.py).
+VENV="${CVGENERATE_VENV:-.venv}"
 PYTHON="python3"
-[ -x ".venv/bin/python" ] && PYTHON=".venv/bin/python"
+[ -x "$VENV/bin/python" ] && PYTHON="$VENV/bin/python"
 
 # shellcheck disable=SC2086  # LANGS is a space-separated list on purpose
 # Without LANGS, generatecv.py builds default_langs from config.local.toml

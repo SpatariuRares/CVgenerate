@@ -27,8 +27,8 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+CODE = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(CODE), str(CODE / "scripts")]
 
 
 def numbers(content: Path) -> tuple[int, str]:
@@ -44,6 +44,8 @@ def main() -> int:
         payload = json.load(sys.stdin)
         from src import mirror
         from src.profile import Profile
+        from src.config import data_root
+        root = data_root()
     except Exception:
         return 0
 
@@ -51,7 +53,7 @@ def main() -> int:
     if not raw:
         return 0
 
-    profile = Profile.of_file(Path(raw), ROOT)
+    profile = Profile.of_file(Path(raw), root)
     if profile is None or not profile.content.exists():
         return 0
 
@@ -65,15 +67,15 @@ def main() -> int:
     content = mirror.read(profile.content)
     for path in profile.mirrors():
         code, out = mirror.shape_report(content, mirror.read(path),
-                                        str(profile.content.relative_to(ROOT)),
-                                        str(path.relative_to(ROOT)))
+                                        str(profile.content.relative_to(root)),
+                                        str(path.relative_to(root)))
         if code:
             failures.append(out)
         elif "\n" in out:   # values the mirror carries that no PDF shows
             print(out)
     if not italian.exists():
         print(
-            f"[PAIR] {italian.relative_to(ROOT)} does not exist yet. The two files move "
+            f"[PAIR] {italian.relative_to(root)} does not exist yet. The two files move "
             "together: the mirror is a full copy of the CV in Italian, written from the "
             "vault, and the Italian PDF is built from it by index - an entry missing "
             "there vanishes rather than falling back to English.",

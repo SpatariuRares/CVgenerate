@@ -16,8 +16,11 @@ cd "$(dirname "$0")/../.." || exit 0
 HOOK="scripts/hooks/${1:-}"
 [ -f "$HOOK" ] || exit 0
 
+# A clone keeps its venv in .venv; a plugin keeps it outside its own cache and
+# names it in CVGENERATE_VENV. The data root comes from CVGENERATE_HOME (src/config.py).
+VENV="${CVGENERATE_VENV:-.venv}"
 PYTHON="python3"
-[ -x ".venv/bin/python" ] && PYTHON=".venv/bin/python"
+[ -x "$VENV/bin/python" ] && PYTHON="$VENV/bin/python"
 command -v "$PYTHON" >/dev/null 2>&1 || [ -x "$PYTHON" ] || exit 0
 
 exec "$PYTHON" "$HOOK"

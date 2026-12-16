@@ -16,9 +16,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from .config import PDF_STEM
+from .config import PDF_STEM, data_root
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = data_root()
 
 PROFILES_DIR = "profiles"
 CONTENT_NAME = "content.json"

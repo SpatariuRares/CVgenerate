@@ -1,0 +1,98 @@
+"""The data root: where the career lives, apart from where the generator's code is.
+
+A clone keeps both in one folder; a Claude Code plugin installs the code in its
+own cache and points CVGENERATE_HOME at the user's folder.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from src.config import data_root
+
+from conftest import content_dict, write
+
+CODE = Path(__file__).resolve().parent.parent
+
+
+def test_without_the_variable_the_data_lives_with_the_code(monkeypatch):
+    monkeypatch.delenv("CVGENERATE_HOME", raising=False)
+    assert data_root() == CODE
+
+
+def test_the_variable_points_the_data_elsewhere(monkeypatch, tmp_path):
+    monkeypatch.setenv("CVGENERATE_HOME", str(tmp_path))
+    assert data_root() == tmp_path
+
+
+def test_an_empty_variable_counts_as_unset(monkeypatch):
+    monkeypatch.setenv("CVGENERATE_HOME", "")
+    assert data_root() == CODE
+
+
+def _in_process(code: str, home: Path) -> str:
+    """Run `code` in a fresh interpreter, as a hook or a build would, with CVGENERATE_HOME set."""
+    env = {**os.environ, "CVGENERATE_HOME": str(home)}
+    done = subprocess.run([sys.executable, "-c", code], cwd=CODE, env=env,
+                          capture_output=True, text=True, check=True)
+    return done.stdout.strip()
+
+
+def test_the_vault_and_the_profiles_are_read_from_the_data_root(tmp_path):
+    (tmp_path / "brain").mkdir()
+    (tmp_path / "profiles" / "ACME").mkdir(parents=True)
+    (tmp_path / "profiles" / "ACME" / "content.json").write_text(json.dumps(content_dict()))
+    out = _in_process(
+        "from src.vault import Vault; from src.profile import Profile; "
+        "print(Vault.find().path); print([p.tag for p in Profile.all()])", tmp_path)
+    assert out.splitlines() == [str(tmp_path.resolve() / "brain"), "['ACME']"]
+
+
+def test_the_local_config_is_read_from_the_data_root(tmp_path):
+    (tmp_path / "config.local.toml").write_text('pdf_stem = "Ada_CV"\n')
+    out = _in_process("from src import config; print(config.PDF_STEM, config.PHOTO_DIR)", tmp_path)
+    assert out == f"Ada_CV {tmp_path.resolve() / 'assets' / 'photos'}"
+
+
+def _launch(script: str, home: Path, cwd: Path, **kw) -> subprocess.CompletedProcess:
+    """A launcher started from outside the code, as a plugin's skill or hook starts it."""
+    env = {**os.environ, "CVGENERATE_HOME": str(home), "LANGS": "en", **kw.pop("env", {})}
+    return subprocess.run([str(CODE / script), *kw.pop("args", [])], cwd=cwd, env=env,
+                          capture_output=True, text=True, **kw)
+
+
+def test_build_writes_the_pdfs_into_the_data_root(tmp_path):
+    home, elsewhere = tmp_path / "career", tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    write(home / "profiles" / "T" / "content.json", content_dict())
+    done = _launch("scripts/build.sh", home, elsewhere, args=["T"])
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert sorted(f.name for f in (home / "output" / "T").iterdir()) == [
+        "Ada_Lovelace_CV_EN.pdf", "Ada_Lovelace_CV_EN_ATS.pdf"]
+    assert not (CODE / "output" / "T").exists()
+
+
+def test_a_hook_checks_the_note_in_the_data_root(tmp_path):
+    home = tmp_path / "career"
+    shutil.copytree(CODE / "brain.example", home / "brain")
+    # Golden rule 7: the same note linked twice is sediment, flagged on any vault note.
+    note = write(home / "brain" / "Projects" / "Twice.md", "# Twice\n\n[[Home]] and [[Home]]\n")
+    payload = json.dumps({"tool_input": {"file_path": str(note)}})
+    done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_vault_note.py"],
+                   input=payload)
+    assert done.returncode == 0
+    assert "[VAULT] Golden rule 7, Projects/Twice.md: 1 note(s) linked more than once" in done.stdout, done.stdout
+
+
+def test_the_launchers_use_the_venv_they_are_given(tmp_path):
+    venv = tmp_path / "venv"
+    (venv / "bin").mkdir(parents=True)
+    fake = venv / "bin" / "python"
+    fake.write_text("#!/bin/sh\necho \"fake python $*\"\n")
+    fake.chmod(0o755)
+    done = _launch("scripts/build.sh", tmp_path, tmp_path, args=["T"],
+                   env={"CVGENERATE_VENV": str(venv)})
+    assert done.stdout.startswith("fake python generatecv.py T"), done.stdout + done.stderr
