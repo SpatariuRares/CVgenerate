@@ -26,6 +26,7 @@ CODE="$(cd "$(dirname "$0")/.." && pwd)"
 PLUGIN=()
 if [ -n "${CVGENERATE_HOME:-}" ]; then
   cd "$CVGENERATE_HOME" || exit 1
+  export CVGENERATE_HOME="$PWD"  # absolute: the session's cvgen runs from here
 else
   cd "$CODE" || exit 1
   PLUGIN=(--plugin-dir "$CODE")

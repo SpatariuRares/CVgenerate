@@ -13,13 +13,24 @@ set -uo pipefail
 
 CODE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# The career folder is the nearest one, from here up, holding brain/ or
-# profiles/: a skill that has cd'ed into brain/Ads/ still builds the career.
-# With neither anywhere up (a folder not initialized yet), it is this one.
+# The career folder is the nearest one, from here up, holding a vault
+# (brain/Home.md) or a profile (profiles/<TAG>/content.json): a skill that has
+# cd'ed into brain/Ads/ still builds the career. A bare brain/ or profiles/ is
+# not enough - on a case-insensitive disk the vault's own Profiles/ answers to
+# "profiles", and an unrelated folder up the tree may have one too. With no
+# career anywhere up (a folder not initialized yet), it is this one.
+is_career() {
+    local content
+    [ -f "$1/brain/Home.md" ] && return 0
+    for content in "$1"/profiles/*/content.json; do
+        [ -f "$content" ] && return 0
+    done
+    return 1
+}
 career_folder() {
     local dir="$PWD"
     while [ "$dir" != "/" ]; do
-        if [ -e "$dir/brain" ] || [ -d "$dir/profiles" ]; then
+        if is_career "$dir"; then
             echo "$dir"
             return
         fi
@@ -27,7 +38,15 @@ career_folder() {
     done
     echo "$PWD"
 }
-export CVGENERATE_HOME="${CVGENERATE_HOME:-$(career_folder)}"
+if [ -n "${CVGENERATE_HOME:-}" ]; then
+    # Relative means relative to here: build.sh changes directory before Python reads it.
+    ABSOLUTE="$(cd "$CVGENERATE_HOME" 2>/dev/null && pwd)" || {
+        echo "cvgen: CVGENERATE_HOME is not a folder: $CVGENERATE_HOME" >&2; exit 2; }
+    CVGENERATE_HOME="$ABSOLUTE"
+else
+    CVGENERATE_HOME="$(career_folder)"
+fi
+export CVGENERATE_HOME
 
 usage() {
     echo "usage: cvgen build [TAG] | cvgen <script>.py [args] | cvgen <script>.sh [args]" >&2

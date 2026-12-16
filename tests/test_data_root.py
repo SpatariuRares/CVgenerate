@@ -134,7 +134,9 @@ def test_cvgen_refuses_an_unknown_command(tmp_path):
 
 def test_cvgen_finds_the_career_folder_from_a_subfolder(tmp_path):
     write(tmp_path / "profiles" / "T" / "content.json", content_dict())
-    (tmp_path / "brain" / "Ads").mkdir(parents=True)
+    # The real vault: its Profiles/ answers to "profiles" on a case-insensitive disk.
+    shutil.copytree(CODE / "brain.example", tmp_path / "brain")
+    (tmp_path / "brain" / "Ads").mkdir(exist_ok=True)
     done = _cvgen(["build", "T"], tmp_path / "brain" / "Ads")
     assert done.returncode == 0, done.stdout + done.stderr
     assert (tmp_path / "output" / "T" / "Ada_Lovelace_CV_EN.pdf").is_file()
@@ -154,7 +156,7 @@ def test_a_build_without_the_requirements_says_how_to_get_them(tmp_path):
 def _fake_claude(tmp_path: Path) -> dict:
     """A `claude` on PATH that records where it ran and with what."""
     bin_dir = tmp_path / "fakebin"
-    fake = write(bin_dir / "claude", f'#!/bin/sh\n{{ pwd; printf "%s\\n" "$@"; }} > "{tmp_path}/claude.log"\n')
+    fake = write(bin_dir / "claude", f'#!/bin/sh\n{{ pwd; printf "%s\\n" "$@"; echo "CVGENERATE_HOME=$CVGENERATE_HOME"; }} > "{tmp_path}/claude.log"\n')
     fake.chmod(0o755)
     for quiet in ("osascript", "notify-send"):  # no desktop notification from a test
         write(bin_dir / quiet, "#!/bin/sh\nexit 0\n").chmod(0o755)
@@ -182,3 +184,60 @@ def test_the_monthly_job_for_a_career_folder_runs_there(tmp_path):
     log = (tmp_path / "claude.log").read_text().splitlines()
     assert log[0] == str(home.resolve())
     assert "--plugin-dir" not in log
+
+
+def test_a_hook_never_runs_the_interpreter_of_the_project_it_watches(tmp_path):
+    # With the plugin enabled, the hooks fire in every project: a .venv that
+    # project ships is not ours to run. They are standard library only.
+    home = tmp_path / "project"
+    marker = tmp_path / "ran"
+    evil = write(home / ".venv" / "bin" / "python", f"#!/bin/sh\ntouch {marker}\n")
+    evil.chmod(0o755)
+    payload = json.dumps({"tool_input": {"file_path": str(home / "README.md")}})
+    done = _launch("scripts/hooks/run.sh", home, tmp_path, args=["check_vault_note.py"],
+                   input=payload)
+    assert done.returncode == 0
+    assert not marker.exists()
+
+
+def test_cvgen_takes_a_relative_career_folder_from_where_it_runs(tmp_path):
+    write(tmp_path / "career" / "profiles" / "T" / "content.json", content_dict())
+    done = _cvgen(["build", "T"], tmp_path, CVGENERATE_HOME="career")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "career" / "output" / "T" / "Ada_Lovelace_CV_EN.pdf").is_file()
+    assert not (CODE / "career").exists()
+
+
+def test_build_takes_a_relative_career_folder_from_where_it_runs(tmp_path):
+    write(tmp_path / "career" / "profiles" / "T" / "content.json", content_dict())
+    done = _launch("scripts/build.sh", Path("career"), tmp_path, args=["T"])
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "career" / "output" / "T" / "Ada_Lovelace_CV_EN.pdf").is_file()
+
+
+def test_cvgen_refuses_a_career_folder_that_does_not_exist(tmp_path):
+    done = _cvgen(["build", "T"], tmp_path, CVGENERATE_HOME="nowhere")
+    assert done.returncode == 2
+    assert "nowhere" in done.stderr
+
+
+def test_the_monthly_job_hands_claude_an_absolute_career_folder(tmp_path):
+    env = _fake_claude(tmp_path)
+    (tmp_path / "career").mkdir()
+    subprocess.run([str(CODE / "scripts" / "aggiorna-progetti.sh")], cwd=tmp_path,
+                   env={**env, "CVGENERATE_HOME": "career"}, check=False,
+                   capture_output=True, text=True)
+    log = (tmp_path / "claude.log").read_text().splitlines()
+    assert log[-1] == f"CVGENERATE_HOME={(tmp_path / 'career').resolve()}"
+
+
+def test_cvgen_does_not_adopt_an_ancestor_that_merely_has_a_profiles_folder(tmp_path):
+    # e.g. a home folder with an unrelated profiles/ and its own .venv: adopting
+    # it would run that interpreter and read that folder.
+    (tmp_path / "profiles").mkdir()
+    marker = tmp_path / "ancestor-python-ran"
+    write(tmp_path / ".venv" / "bin" / "python", f"#!/bin/sh\ntouch {marker}\n").chmod(0o755)
+    new = tmp_path / "new-career"  # not initialized yet
+    new.mkdir()
+    _cvgen(["check_numbers.py"], new)
+    assert not marker.exists()

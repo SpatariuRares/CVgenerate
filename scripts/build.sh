@@ -15,6 +15,14 @@
 # interpreter and passes the tag along.
 set -uo pipefail
 
+# A relative career folder means relative to here, before any cd below.
+if [ -n "${CVGENERATE_HOME:-}" ]; then
+    ABSOLUTE="$(cd "$CVGENERATE_HOME" 2>/dev/null && pwd)" || {
+        echo "CVGENERATE_HOME is not a folder: $CVGENERATE_HOME" >&2; exit 2; }
+    CVGENERATE_HOME="$ABSOLUTE"
+    export CVGENERATE_HOME
+fi
+
 cd "$(dirname "$0")/.."
 
 # The venv: CVGENERATE_VENV when set, else the data root's .venv (a plugin's
