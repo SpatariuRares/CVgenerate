@@ -6,7 +6,7 @@ description: First-run setup of a fresh clone - Python environment, the vault in
 # Initialize the generator
 
 A fresh clone has the generator and two templates, `brain.example/` and
-`profiles/example/`, and nothing of the person who will use it. This skill
+`profiles.example/`, and nothing of the person who will use it. This skill
 turns it into a working setup: a vault to write the career in, a base profile
 that builds, and the tools the other skills expect.
 
@@ -19,10 +19,10 @@ Two rules hold throughout:
   never fills a gap with something plausible. A number with no source stays out
   (golden rule 1 in `brain/Home.md`), and an old CV is a list of questions to
   ask, not a source.
-- **Personal data never reaches git.** `brain/`, `profiles/*` except
-  `profiles/example/`, `assets/photos/` and `output/` are gitignored; step 8
+- **Personal data never reaches git.** `brain/`, `profiles/`,
+  `assets/photos/` and `output/` are gitignored; step 8
   proves it before the skill reports done. The templates stay generic: nothing
-  is ever written into `brain.example/` or `profiles/example/`.
+  is ever written into `brain.example/` or `profiles.example/`.
 
 Run every command from the repository root.
 
@@ -127,7 +127,7 @@ as each note is saved: fix what it says before the next note.
 
 ## 5. The base profile
 
-If `profiles/base/` is missing: `cp -r profiles/example profiles/base`.
+If `profiles/base/` is missing: `mkdir -p profiles && cp -r profiles.example profiles/base`.
 
 Copy into `profiles/base/content.json`, from `brain/Personal details.md`:
 `name`, `contacts` (location, phone, email, LinkedIn, GitHub, in that order,

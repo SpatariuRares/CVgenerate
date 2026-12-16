@@ -67,3 +67,17 @@ def test_ats_pdfs_by_language(repo):
         p.pdf(lang, ats).parent.mkdir(parents=True, exist_ok=True)
         p.pdf(lang, ats).write_bytes(b"%PDF")
     assert sorted(p.ats_pdfs()) == ["EN", "IT"]
+
+
+def test_profiles_may_be_a_link_to_a_folder_elsewhere(tmp_path):
+    """`profiles/` can be a symlink into a private checkout: an edit reached
+    through either path still names its profile, and the list still sees it."""
+    root, data = tmp_path / "root", tmp_path / "private"
+    (data / "profiles" / "T").mkdir(parents=True)
+    (data / "profiles" / "T" / "content.json").write_text("{}")
+    (data / "profiles" / "T" / "mirror_it.json").write_text("{}")
+    root.mkdir()
+    (root / "profiles").symlink_to(data / "profiles")
+    assert Profile.of_file(root / "profiles/T/content.json", root) == Profile("T", root)
+    assert Profile.of_file(data / "profiles/T/mirror_it.json", root) == Profile("T", root)
+    assert [p.name for p in Profile.all(root)] == ["T"]

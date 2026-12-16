@@ -199,7 +199,7 @@ def main(argv):
         profiles = [(p.content, p) for p in Profile.all(ROOT)]
 
     if not profiles:
-        print("[NUMBERS] No content file yet - copy profiles/example/content.json to "
+        print("[NUMBERS] No content file yet - copy profiles.example/content.json to "
               "profiles/base/content.json and build from the vault.")
         return 0
 

@@ -25,7 +25,7 @@ languages as there are hand-written mirrors.
   parsers, with the link layered on as a PDF annotation for humans.
 - **Obsidian + AI agent workflow**: an optional second brain as the source of
   truth, and a skill that turns a job ad into a tailored CV from it.
-- Personal CV data stays out of git by default; `profiles/example/content.json`
+- Personal CV data stays out of git by default; `profiles.example/content.json`
   is the safe template.
 
 ## Prerequisites
@@ -53,10 +53,10 @@ that nothing personal is tracked by git. It only creates what is missing.
 Copy the example file and replace the placeholder values with your CV data:
 
 ```bash
-cp -r profiles/example profiles/base
+mkdir -p profiles && cp -r profiles.example profiles/base
 ```
 
-Everything under `profiles/` except `profiles/example/` is ignored by git, so
+`profiles/` is ignored by git, so
 personal data does not get committed. Keep the example generic.
 
 For a photo, drop a `.jpg`, `.jpeg`, `.png` or `.webp` into `assets/photos/`
@@ -243,7 +243,7 @@ The words used here (profile, mirror, layout, variant, fit) are defined in
 - `.claude/skills/`: the agent skills; `cv-da-annuncio` drives the whole workflow.
 - `.claude/agents/`: the two read-only agents.
 - `.claude/settings.json`: hooks and the `.env` deny rules.
-- `profiles/example/content.json`: public JSON template.
+- `profiles.example/content.json`: public JSON template.
 - `docs/adr/`: decisions not to re-litigate.
 - `src/build.py`: the pipeline - mirror checks, photo, renders, verdict as an exit code.
 - `src/profile.py`: a profile's tag and every path that follows from it.
@@ -260,7 +260,7 @@ The words used here (profile, mirror, layout, variant, fit) are defined in
 
 Before publishing:
 
-- Keep `profiles/*` (except `profiles/example/`), `brain/`, `assets/photos/`,
+- Keep `profiles/`, `brain/`, `assets/photos/`,
   `output/`, `.venv/` and generated PDFs out of git.
 - Never commit `.env`.
 - The project is released under the MIT License so other people can reuse and
@@ -272,13 +272,29 @@ Run commands from the repository root so relative paths resolve correctly.
 
 ```bash
 python -m pytest            # tests/, through the module interfaces
-cp -r profiles/example profiles/base
+mkdir -p profiles && cp -r profiles.example profiles/base
 scripts/build.sh            # exit 0, no [WARNING]
 ```
 
-`src/build.py`, `profile.py`, `mirror.py`, `render.py`, `vault.py` and the
-checks are kept identical to the private repository this one is published
-from, `src/config.py` included. What differs per machine (output naming, default
-languages, whether the photo is required, the hints for a missing file) goes in an
-optional, gitignored `config.local.toml` at the project root; `src/config.py`
-holds the defaults and lists its keys.
+What differs per machine (output naming, default languages, whether the photo
+is required, the hints for a missing file) goes in an optional, gitignored
+`config.local.toml` at the project root; `src/config.py` holds the defaults and
+lists its keys.
+
+## Keeping your data in a private repository
+
+Everything personal lives in paths this repository ignores: `brain`,
+`profiles`, `output`, `assets/photos`, `config.local.toml` and `private`. To
+version them, keep them in a private repository cloned into `private/`, with the
+same paths inside it, and link each one from the root:
+
+```bash
+git clone <your-private-repo> private
+ln -s private/profiles profiles
+ln -s private/output output
+mkdir -p assets && ln -s ../private/assets/photos assets/photos
+ln -s private/config.local.toml config.local.toml
+```
+
+The skills and scripts keep using `profiles/<TAG>/` and `output/<TAG>/`, so a
+new profile lands in the private repository by itself: commit it there.

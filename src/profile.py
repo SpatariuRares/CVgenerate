@@ -63,13 +63,16 @@ class Profile:
         The example template is not a profile; neither is anything outside
         `profiles/<TAG>/`.
         """
+        # Measured from the resolved `profiles/`, which may be a link to a
+        # folder elsewhere (a private checkout): resolving only the edited
+        # path would leave it outside the root.
         try:
-            rel = Path(path).resolve().relative_to(root.resolve())
+            rel = Path(path).resolve().relative_to((root / PROFILES_DIR).resolve())
         except ValueError:
             return None
-        if len(rel.parts) != 3 or rel.parts[0] != PROFILES_DIR:
+        if len(rel.parts) != 2:
             return None
-        _, folder, name = rel.parts
+        folder, name = rel.parts
         if folder == EXAMPLE_TAG or not (name == CONTENT_NAME or _MIRROR.match(name)):
             return None
         return cls(_tag_of_folder(folder), root)

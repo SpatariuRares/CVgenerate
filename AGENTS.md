@@ -24,11 +24,11 @@
   **source of truth** for CV content. Everything below is generated from it.
 - `profiles/<TAG>/` holds one profile's pair: `content.json` (English) and one
   `mirror_<lang>.json` per other language. The untagged profile is
-  `profiles/base/`; `profiles/example/` is the template and is never built.
+  `profiles/base/`; `profiles.example/` is the template and is never built.
 - `assets/photos/` holds the profile photo, if any.
 - `output/<TAG>/` holds the PDFs of one profile or application as
   `<Name>_CV_<LANG>[_ATS].pdf`; the untagged profile is `output/base/`.
-- **Only `profiles/example/` is tracked.** Real CV content, the vault, photos,
+- **Only `profiles.example/` is tracked.** Real CV content, the vault, photos,
   generated PDFs, `.venv/`, `__pycache__/`, `.env` and `.DS_Store` all stay out
   of git: this repository is the generator, not anyone's CV.
 
@@ -53,10 +53,9 @@ Run commands from the repository root so relative paths to `profiles/`, `assets/
 Use standard Python 3.10+ style with 4-space indentation. A convention lives in
 one module: a path in `profile.py`, a field rule in `mirror.py`, a vault dialect
 in `vault.py`. A script or hook asks that module instead of rebuilding the
-convention, and imports the repo by putting the root on `sys.path`. Those
-modules are kept identical to the private repository this one is published
-from, `src/config.py` included; what differs per machine lives in the gitignored
-`config.local.toml`, whose keys and defaults are listed in `src/config.py`.
+convention, and imports the repo by putting the root on `sys.path`. What
+differs per machine lives in the gitignored `config.local.toml`, whose keys and
+defaults are listed in `src/config.py`.
 
 Use `snake_case` for functions, variables, and module-level constants. Use
 `PascalCase` for dataclasses and model types such as `CVData` and
@@ -148,4 +147,4 @@ gitignored, and `.claude/settings.json` denies reading or writing `.env` and
 values into a transcript. The rules are scoped to the tools, not to the shell:
 `cat .env` through Bash is still possible.
 
-Use `profiles/example/content.json` as the safe template for shared examples.
+Use `profiles.example/content.json` as the safe template for shared examples.

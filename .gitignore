@@ -3,12 +3,14 @@
 .pytest_cache/
 
 # Personal CV data stays out of this repo: it is a generator, not a CV.
-# `profiles/example/` is the tracked template and is re-included below.
-profiles/*
-!profiles/example/
+# `profiles.example/` is the tracked template. No trailing slash: each of these
+# is ignored whether it is a folder or a link into a private checkout (README,
+# "Keeping your data in a private repository").
+/profiles
 *.pdf
-output/
-assets/photos/
+/output
+/assets/photos
+/private
 
 # The career vault: copy brain.example/ to brain/ and fill it in. Never part of
 # this repo.

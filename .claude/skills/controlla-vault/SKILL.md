@@ -24,7 +24,7 @@ python scripts/check_shape.py profiles/<TAG>/content.json \
 
 `check_shape.py` is per pair and `build.sh` only runs it for the profile it is
 building, so **the audit is the only place every pair gets compared.** Run it for
-each `profiles/*/content.json` and each of its mirrors, `profiles/example/`
+each `profiles/*/content.json` and each of its mirrors, `profiles.example/`
 excluded.
 
 | Check | Catches | Does not catch |

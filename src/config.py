@@ -125,7 +125,7 @@ DEFAULT_LANGS = ('en',)
 PHOTO_REQUIRED = False
 # What to do about a missing file. `{tag}` and `{lang}` are filled in.
 MISSING_CONTENT_HINT = ("Copy the template to start: "
-                        "cp -r profiles/example profiles/base")
+                        "mkdir -p profiles && cp -r profiles.example profiles/base")
 MISSING_MIRROR_HINT = ("Write it by hand from the vault - it is a full copy of the CV, "
                        "language {lang}, not a translation cache: see docs/adr/0001.")
 
