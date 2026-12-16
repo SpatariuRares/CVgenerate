@@ -178,7 +178,7 @@ by the *Cutting rule* of `cv-da-annuncio` and record the cut in
 
 ```bash
 git status --porcelain
-for p in brain profiles/base output assets/photos/photo.jpg .venv; do
+for p in brain profiles output assets/photos .venv; do
   git check-ignore -q "$p" || echo "NOT IGNORED: $p"
 done
 ```
@@ -186,8 +186,9 @@ done
 `git status` must list nothing under `brain`, `profiles/base/`, `output/` or
 `assets/photos/`, and the loop must print nothing - one path per call, because
 `check-ignore -q` with several paths succeeds when any one of them is ignored.
-`brain` is checked as written, symlink or folder: the rule is `/brain`, without
-the trailing slash, because `brain/` would not match a symlink. If anything
+Each path is checked as written, symlink or folder: the rules have no trailing
+slash, because `brain/` would not match a symlink, and a path inside a symlink
+(`profiles/base` when `profiles` links into `private/`) cannot be checked at all. If anything
 prints, stop and say so: the `.gitignore` was changed, and fixing it comes
 before anything else.
 

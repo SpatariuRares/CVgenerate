@@ -290,11 +290,16 @@ same paths inside it, and link each one from the root:
 
 ```bash
 git clone <your-private-repo> private
+mkdir -p private/profiles private/output private/assets/photos  # git keeps no empty folder
 ln -s private/profiles profiles
 ln -s private/output output
 mkdir -p assets && ln -s ../private/assets/photos assets/photos
 ln -s private/config.local.toml config.local.toml
+ln -s /path/to/your/vault brain
 ```
+
+A real `profiles/` or `output/` already in the root is moved into `private/`
+first: `ln -s` onto an existing folder puts the link inside it.
 
 The skills and scripts keep using `profiles/<TAG>/` and `output/<TAG>/`, so a
 new profile lands in the private repository by itself: commit it there.
