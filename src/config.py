@@ -4,29 +4,35 @@ from typing import Tuple
 import os
 import time
 
-# Load .env before anything reads the environment, so a value set there behaves
-# exactly like one exported in the shell. A real shell variable still wins:
-# load_dotenv does not override what is already set.
-try:
-    from dotenv import load_dotenv
-    load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'))
-except ImportError:  # optional dependency; the defaults below still apply
-    pass
-
 @dataclass(frozen=True)
 class ColorTheme:
-    primary: Tuple[int, int, int] = (30, 41, 59)      # Slate 800/900
-    secondary: Tuple[int, int, int] = (51, 65, 85)    # Slate 700
-    accent: Tuple[int, int, int] = (45, 212, 191)     # Teal 400
-    text_dark: Tuple[int, int, int] = (15, 23, 42)    # Slate 900
+    """Antique rose, chosen by the human on 20/10/2026 (slate and teal until
+    then, lavender for an afternoon).
+
+    Contrast, measured: body text 10.4:1 on white, 9.8:1 on the sidebar;
+    name 13.7:1 on the band. Every pair is also checked in greyscale, because
+    the CV gets printed: see the notes on accent and the two pill fills.
+    """
+    primary: Tuple[int, int, int] = (74, 29, 58)      # Plum: band, sidebar titles
+    # Neutrals tinted toward the rose, so the grey text belongs to the palette
+    secondary: Tuple[int, int, int] = (78, 58, 68)    # body text
+    # Lines only: the section-title stub and the photo ring. Dark, so it stays
+    # distinct from the pale rule beside it in a greyscale print (4.6:1).
+    accent: Tuple[int, int, int] = (190, 24, 93)      # Deep rose
+    text_dark: Tuple[int, int, int] = (42, 20, 32)    # titles in the main column
     text_light: Tuple[int, int, int] = (255, 255, 255) # White
-    sidebar_bg: Tuple[int, int, int] = (245, 247, 250) # Light Gray
-    pill_bg: Tuple[int, int, int] = (226, 232, 240)    # Slate 200
-    pill_text: Tuple[int, int, int] = (51, 65, 85)     # Slate 700
-    # Highlighted pills: the first skill group, the one owning the section title
-    pill_accent_bg: Tuple[int, int, int] = (45, 212, 191)   # Teal 400
-    pill_accent_text: Tuple[int, int, int] = (15, 23, 42)   # Slate 900
-    line_gray: Tuple[int, int, int] = (203, 213, 225)  # Slate 300
+    sidebar_bg: Tuple[int, int, int] = (251, 247, 249)
+    pill_bg: Tuple[int, int, int] = (234, 221, 228)    # text on it: 7.9:1
+    pill_text: Tuple[int, int, int] = (78, 58, 68)
+    # Highlighted pills: the first skill group, the one owning the section title.
+    # The only place the rose fills a shape, so it means "core stack". Powder
+    # pink (#FBCFE8) was tried and dropped: on paper it printed the same grey as
+    # the plain pills. This is a step fuller (luminance 0.50 vs 0.75); text 7.9:1.
+    pill_accent_bg: Tuple[int, int, int] = (239, 168, 196)  # Antique rose
+    pill_accent_text: Tuple[int, int, int] = (80, 7, 36)
+    line_gray: Tuple[int, int, int] = (234, 221, 228)
+    # The job title under the name, on the dark band only: 8.9:1 there.
+    header_subtitle: Tuple[int, int, int] = (244, 194, 214)  # Light rose
 
 @dataclass(frozen=True)
 class LayoutConfig:
@@ -49,8 +55,14 @@ class LayoutConfig:
 
     # Profile photo (circular, top of the sidebar)
     photo_diameter: float = 30.0    # preferred size in mm; auto-shrunk to fit
-    photo_top_gap: float = 2.0      # mm between header and photo
-    photo_bottom_gap: float = 4.0   # mm between photo and first sidebar section
+    # mm between header and photo. The profile title in the main column lines
+    # up with the photo ring, so this also sets its distance from the band:
+    # 5 mm keeps the ring and the title 4.5 mm (~17 px) clear of it.
+    photo_top_gap: float = 5.0
+    # mm between photo and first sidebar section, which adds its own 5 mm.
+    # Taken down from 4 when the top gap went up by 3, so the sidebar keeps
+    # the same room and the photo does not shrink.
+    photo_bottom_gap: float = 1.0
     photo_min_diameter: float = 18.0  # never shrink below this
     photo_ring_width: float = 1.0   # mm, accent ring around the photo
     photo_focus_y: float = 0.35     # vertical crop anchor: 0=top, 0.5=center, 1=bottom
@@ -67,30 +79,6 @@ class ATSLayoutConfig:
 THEME = ColorTheme()
 LAYOUT = LayoutConfig()
 ATS_LAYOUT = ATSLayoutConfig()
-
-# Translation Settings
-#
-# The refinement step talks to any OpenAI-compatible endpoint. It defaults to
-# OpenRouter; every value can be overridden from the environment, so switching
-# to a local Ollama server needs no code change:
-#
-#   LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=translategemma:latest
-#
-LLM_BASE_URL = os.getenv('LLM_BASE_URL', 'https://openrouter.ai/api/v1')
-LLM_MODEL = os.getenv('LLM_MODEL', 'openai/gpt-6-luna-pro')
-
-# The client refuses to start on an empty string - it raises "Missing
-# credentials", and the refinement is then skipped without anyone noticing.
-# A local server ignores the key, hence the placeholder as a last resort.
-LLM_API_KEY = (os.getenv('OPENROUTER_API_KEY')
-               or os.getenv('OPENAI_API_KEY')
-               or 'ollama')
-
-# True when a real key was supplied. A remote endpoint reached with the local
-# placeholder returns 401, which the refiner swallows as a fallback - worth
-# saying out loud instead.
-LLM_KEY_IS_PLACEHOLDER = LLM_API_KEY == 'ollama'
-
 
 def pdf_creation_date(source_file: str = "") -> datetime:
     """Timestamp stamped into the PDF metadata.
@@ -133,6 +121,6 @@ DEFAULT_LANGS = ('en',)
 PHOTO_REQUIRED = False
 # What to do about a missing file. `{tag}` and `{lang}` are filled in.
 MISSING_CONTENT_HINT = ("Copy the template to start: "
-                        "cp assets/content_example.json assets/content.json")
-MISSING_MIRROR_HINT = ("Draft it once with `python generatecv.py {tag} --translate {lang}`, "
-                       "review it by hand, then build.")
+                        "cp -r profiles/example profiles/base")
+MISSING_MIRROR_HINT = ("Write it by hand from the vault - it is a full copy of the CV, "
+                       "language {lang}, not a translation cache: see docs/adr/0001.")

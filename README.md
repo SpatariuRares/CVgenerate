@@ -2,9 +2,8 @@
 
 A Python tool that generates a clean, professional CV in PDF format from a JSON
 file. It renders two layouts from the same content — a designed two-column CV
-for humans and a single-column one that survives ATS parsing — supports
-multiple languages through `deep-translator`, and can optionally refine
-translations with any OpenAI-compatible endpoint.
+for humans and a single-column one that survives ATS parsing — in as many
+languages as there are hand-written mirrors.
 
 ## Features
 
@@ -18,20 +17,20 @@ translations with any OpenAI-compatible endpoint.
 - **Reproducible PDFs**: the creation date follows the content file's
   modification time, not the clock, so rebuilding unchanged content produces a
   byte-identical file. `SOURCE_DATE_EPOCH` overrides it.
-- **Content profiles**: `assets/content_FE.json` builds a separate CV with its
-  own translation mirrors, for tailoring per role.
+- **Content profiles**: `profiles/FE/content.json` builds a separate CV with its
+  own mirrors, for tailoring per role.
 - **Optional profile photo**, auto-detected in `assets/photos/`, cropped to a
   circle and shrunk automatically to fit whatever the sidebar text leaves free.
 - **Clickable contacts**: emails, phone numbers and URLs stay plain text for
   parsers, with the link layered on as a PDF annotation for humans.
 - **Obsidian + AI agent workflow**: an optional second brain as the source of
   truth, and a skill that turns a job ad into a tailored CV from it.
-- Personal CV data stays out of git by default; `assets/content_example.json` is
-  the safe template.
+- Personal CV data stays out of git by default; `profiles/example/content.json`
+  is the safe template.
 
 ## Prerequisites
 
-- Python 3.10+ (`datapizza-ai` does not install below it)
+- Python 3.10+
 - pip
 
 ## Installation
@@ -44,16 +43,21 @@ source .venv/bin/activate        # .venv\Scripts\activate on Windows
 pip install -r requirements.txt
 ```
 
+With Claude Code, `/initialize-generator` does this section and the next two
+for you: environment, vault, an interview that writes your career into it,
+the base profile built from that vault, photo, a first build, and a check
+that nothing personal is tracked by git. It only creates what is missing.
+
 ## Content Setup
 
 Copy the example file and replace the placeholder values with your CV data:
 
 ```bash
-cp assets/content_example.json assets/content.json
+cp -r profiles/example profiles/base
 ```
 
-`assets/content.json` is ignored by git so personal data does not get
-committed. Keep `assets/content_example.json` generic.
+Everything under `profiles/` except `profiles/example/` is ignored by git, so
+personal data does not get committed. Keep the example generic.
 
 For a photo, drop a `.jpg`, `.jpeg`, `.png` or `.webp` into `assets/photos/`
 (any aspect ratio: it is cropped to cover the circle). Point the `photo` field
@@ -79,8 +83,8 @@ into the `Fit` that `src/render.py` returns, and the build prints it.
 ## Usage
 
 ```bash
-scripts/build.sh                 # assets/content.json, English, both layouts
-scripts/build.sh FE              # assets/content_FE.json
+scripts/build.sh                 # profiles/base/content.json, English, both layouts
+scripts/build.sh FE              # profiles/FE/content.json
 LANGS="en it" scripts/build.sh   # both languages
 ```
 
@@ -88,25 +92,23 @@ LANGS="en it" scripts/build.sh   # both languages
 same tag plus a few options:
 
 ```bash
-python generatecv.py FE --lang en --ats         # one variant
+python generatecv.py FE --lang en --ats         # one variant (--designed for the other)
+python generatecv.py --content profiles/FE/content.json   # build from a file path
 python generatecv.py --no-photo                 # designed layout without a photo
-python generatecv.py --translate it             # draft the Italian mirror (see below)
 ```
 
 Every build checks each mirror against its content file first and exits 1 on a
 missing or drifted mirror, or on a clipped layout.
 
 Generated PDFs land in one folder per profile, `output/<PROFILE>/<NAME>_CV_<LANG>[_ATS].pdf`;
-the untagged `assets/content.json` goes to `output/base/`. The folder says which
+the untagged `profiles/base/` goes to `output/base/`. The folder says which
 CV it is, so the profile tag never ends up in the file name a recruiter reads.
 
 A language other than English is rendered from a **mirror**,
-`translations/translations[_TAG]_<lang>.json`. Draft it once, review it, then
-build:
+`profiles/<TAG>/mirror_<lang>.json`, written by hand from the vault (or from
+your own head, if you have no vault). Then build it:
 
 ```bash
-python generatecv.py --translate it     # writes translations/translations_it.json
-# ...read it and fix it by hand...
 LANGS="en it" scripts/build.sh
 ```
 
@@ -120,29 +122,8 @@ lists, project titles and links). The build compares the two before rendering
 mirror carries for fields that are never mirrored - no PDF shows them, so
 editing them there changes nothing.
 
-The build never translates on its own, and `--translate` never overwrites a
-mirror that exists: delete it to draft it again.
-
-## Translation Refinement (optional)
-
-The refinement step talks to any OpenAI-compatible endpoint and runs only as
-part of `--translate`. Copy `.env.example` to
-`.env` and fill in a key:
-
-```bash
-OPENROUTER_API_KEY=sk-or-v1-...
-```
-
-It defaults to OpenRouter. Note that the prompt carries the full CV — name,
-contacts, employers. To keep that on your machine, point it at a local Ollama
-server instead:
-
-```bash
-LLM_BASE_URL=http://localhost:11434/v1
-LLM_MODEL=translategemma:latest
-```
-
-Without a key the step is skipped and the machine translation is used as-is.
+There is no machine translation: a missing mirror stops the build with an
+error. `docs/adr/0001-mirrors-are-written-not-translated.md` says why.
 
 ## The Obsidian + AI agent workflow
 
@@ -163,29 +144,55 @@ evidence; before declaring a gap, look at the code).
 The agent half is `.claude/skills/cv-da-annuncio/`, a skill for Claude Code (or
 any agent that reads `SKILL.md` files). Paste a job ad and it:
 
-1. stores the ad verbatim in `brain/Ads/<company>.md` and extracts the keyword
-   table, running every acronym through the alias table in `Skills/_Index.md`;
-2. checks each apparent gap **against your actual repositories** before
-   believing it;
-3. stops at a checkpoint with the keywords, the chosen achievements and the
+1. stores the ad verbatim in `brain/Ads/<company>.md`, checks it against your
+   criteria in `brain/Research.md` and has the company checked for body rental
+   and a bad reputation (`indagine-azienda`);
+2. extracts the keyword table, running every acronym through the alias table in
+   `Skills/_Index.md`;
+3. checks each apparent gap **against your actual repositories** before
+   believing it (`evidenze-da-repo`);
+4. stops at a checkpoint with the keywords, the chosen achievements and the
    source row for every number, before writing a line of JSON;
-4. writes `assets/content_<TAG>.json` and its translation mirror together,
-   builds the PDFs with `scripts/build.sh`, and cuts content if the layout
-   overflows;
-5. verifies the result with `scripts/check_keywords.py`, which extracts the text
-   of the ATS PDFs and reports which claimed keywords a parser actually finds.
+5. writes `profiles/<TAG>/content.json` and its mirrors together, builds the
+   PDFs with `scripts/build.sh`, and cuts content if the layout overflows;
+6. verifies the result with `scripts/check_keywords.py`, which extracts the text
+   of the ATS PDFs and reports which claimed keywords a parser actually finds,
+   and hands the finished application to `consegna`, the gate before anything
+   is attached to a form.
+
+Around it:
+
+| Skill / agent | What it does |
+|---|---|
+| `initialize-generator` | first-run setup of a fresh clone, interview into the vault included |
+| `cerca-annunci` | searches LinkedIn and Indeed (JobSpy) and shortlists against `brain/Research.md` |
+| `indagine-azienda` | checks the company behind an ad; criteria in `brain/Research.md` |
+| `evidenze-da-repo` | verifies a skill against the real repositories before it is called a gap |
+| `aggiorna-progetti` | refreshes every `brain/Projects/` note against its repository |
+| `controlla-vault` | audits the vault and the CVs against the golden rules |
+| `lettera-motivazionale` | writes the cover letter or form answers into `output/<TAG>/` |
+| `consegna` | one ordered pass of every check, a rebuild, a review, a single verdict |
+| `compila-form` | fills an application form in Chrome, stops before the submit |
+| `leggi-risposte` | reads the companies' replies in Gmail and proposes each outcome |
+| `debrief-colloquio` | asks how an interview or test went and writes it into the ad's note |
+| `stato-candidature` | reconciles `brain/Ads/_Index.md` with what is on disk |
+| `revisore-candidatura` (agent) | reviews a finished application as the reader will |
+| `esploratore-repo` (agent) | greps one repository for keywords, returns findings only |
+
+Some skills expect a GitHub user to look at: they say `<github-user>`, replace
+it with yours.
 
 The vault holds the **decisions**, the skill holds the **procedure**, and
 neither restates the other — described in two places, they would drift apart.
 
 None of this is required: `generatecv.py` works perfectly well on a
-hand-written `assets/content.json`.
+hand-written `profiles/base/content.json`.
 
 ### The checks
 
-`scripts/build.sh` runs two of them for you. Two more read the vault and the
-generated CVs, and exist because the vault's own rules were otherwise checked by
-eye:
+Every build already checks each mirror against its content file and the fit of
+every layout. Two more checks read the vault and the generated CVs, and exist
+because the vault's own rules were otherwise checked by eye:
 
 ```bash
 python scripts/check_numbers.py      # every figure in a CV is in the metrics table
@@ -196,7 +203,19 @@ python scripts/check_evidence.py     # every declared skill has an evidence
 against a row that reads exactly `4` - while an understatement is allowed.
 `check_evidence.py` reports dead wikilinks, skill notes that link no achievement
 and no project, and skill strings in a CV that the vault has never heard of.
-Both work against `brain/` when you have one and `brain.example/` otherwise.
+`check_evidence.py` also reports golden rule 7: a note that has turned into a
+diary, or links the same note twice. Both work against `brain/` when you have
+one and `brain.example/` otherwise.
+
+### The hooks
+
+`.claude/settings.json` registers two Claude Code hooks from `scripts/hooks/`.
+Editing a content file or a mirror runs the number and shape checks on that
+pair; editing a note in `brain/Skills/`, `brain/Achievements/` or
+`brain/Projects/` runs the evidence check, with the verdict scoped to that note,
+and editing any vault note reminds golden rule 7 when it has grown a diary.
+They report, never decide, and fail open. The same file denies reading `.env`
+through the agent's file tools.
 
 ### Skill slots
 
@@ -204,9 +223,7 @@ Both work against `brain/` when you have one and `brain.example/` otherwise.
 categories**: the first group owns the section title and gets the accent pills,
 so put in it whatever that CV should lead with. The visible labels come from
 `headers` (`header_primary`, `header_secondary`, `header_tertiary`), which is why
-the same slot can be a backend stack on one CV and an AI stack on another. They
-were named `frontend_skills` / `mobile_skills` / `backend_skills` until the
-names started describing the wrong thing.
+the same slot can be a backend stack on one CV and an AI stack on another.
 
 ## Project Structure
 
@@ -215,15 +232,19 @@ The words used here (profile, mirror, layout, variant, fit) are defined in
 
 - `generatecv.py`: command-line entry point; `scripts/build.sh` wraps it.
 - `scripts/build.sh`: builds every variant and fails on a clipped layout.
-- `scripts/check_shape.py`: compares a content file with its translation mirror.
+- `scripts/check_shape.py`: compares a content file with a mirror.
 - `scripts/check_keywords.py`: checks an ad's claimed keywords against the ATS PDFs.
 - `scripts/check_numbers.py`: every figure in a CV is in the vault's metrics table.
 - `scripts/check_evidence.py`: every declared skill has an evidence in the vault.
 - `brain.example/`: template vault (copy to `brain/`, which is gitignored).
-- `.claude/skills/cv-da-annuncio/`: the agent skill driving the whole workflow.
-- `.claude/skills/evidenze-da-repo/`: checks the repositories before a gap is declared.
-- `.claude/skills/controlla-vault/`: audits the vault against its own golden rules.
-- `assets/content_example.json`: public JSON template.
+- `scripts/aggiorna-progetti.sh`: unattended monthly run of `aggiorna-progetti`
+  (`GITHUB_USER` required; you schedule it with cron or launchd).
+- `scripts/hooks/`: the two Claude Code hooks, and `run.sh`, which picks the interpreter.
+- `.claude/skills/`: the agent skills; `cv-da-annuncio` drives the whole workflow.
+- `.claude/agents/`: the two read-only agents.
+- `.claude/settings.json`: hooks and the `.env` deny rules.
+- `profiles/example/content.json`: public JSON template.
+- `docs/adr/`: decisions not to re-litigate.
 - `src/build.py`: the pipeline - mirror checks, photo, renders, verdict as an exit code.
 - `src/profile.py`: a profile's tag and every path that follows from it.
 - `src/mirror.py`: what each field of the content file is, and how a mirror is applied.
@@ -232,17 +253,16 @@ The words used here (profile, mirror, layout, variant, fit) are defined in
 - `src/vault.py`: the Obsidian vault as the checks read it.
 - `src/models.py`: CV data structures.
 - `src/photo.py`: photo resolution and circular cover-fit cropping.
-- `src/translation.py`, `src/llm.py`: `--translate`, drafting a mirror.
-- `src/config.py`: layout, colors, endpoint settings, and output naming.
+- `src/config.py`: layout, colors, and output naming.
 - `tests/`: `python -m pytest`.
 
 ## Public Repository Checklist
 
 Before publishing:
 
-- Keep `assets/content*.json` (except the example), `assets/photos/`,
-  `translations/`, `output/`, `.venv/` and generated PDFs out of git.
-- Never commit `.env`. `.env.example` carries placeholder values only.
+- Keep `profiles/*` (except `profiles/example/`), `brain/`, `assets/photos/`,
+  `output/`, `.venv/` and generated PDFs out of git.
+- Never commit `.env`.
 - The project is released under the MIT License so other people can reuse and
   adapt it.
 
@@ -252,11 +272,11 @@ Run commands from the repository root so relative paths resolve correctly.
 
 ```bash
 python -m pytest            # tests/, through the module interfaces
-cp assets/content_example.json assets/content.json
+cp -r profiles/example profiles/base
 scripts/build.sh            # exit 0, no [WARNING]
 ```
 
 `src/build.py`, `profile.py`, `mirror.py`, `render.py`, `vault.py` and the
 checks are kept identical to the private repository this one is published
 from; what differs lives in `src/config.py` (output naming, default languages,
-whether the photo is required) and in `--translate`.
+whether the photo is required, the hints for a missing file).

@@ -55,7 +55,7 @@ def test_problems_point_at_the_note_they_are_about(tmp_path):
 
 def test_a_skill_the_vault_never_heard_of_is_about_a_cv_not_a_note(tmp_path):
     vault = vault_with(tmp_path, "[[Achievement/Thing]]")
-    write(tmp_path / "assets/content_T.json", {"skills_primary": ["Python", "Cobol"]})
+    write(tmp_path / "profiles/T/content.json", {"skills_primary": ["Python", "Cobol"]})
     _, problems = check_evidence.audit(vault, Profile.all(tmp_path))
     assert [(p.kind, p.note) for p in problems] == [("unknown skill", None)]
     assert "'Cobol' - declared in T" in problems[0].detail
@@ -71,3 +71,40 @@ def test_digits_of():
     assert check_numbers.digits_of("10.000+") == (10000, "+")
     assert check_numbers.digits_of("80%") == (80, "%")
     assert check_numbers.digits_of("2,5") == (2.5, "")
+
+
+def test_sediment_names_repeats_ad_links_and_dated_sections(tmp_path):
+    vault = vault_with(tmp_path, "[[Achievement/Thing]]")
+    note = vault.path / "Profili" / "Frontend.md"
+    write(note, "[[Achievement/Thing]] and [[Achievement/Thing]], from "
+                "[[Annunci/Acme]].\n## Added on 03/10/2026\ntext")
+    found = check_evidence.sediment(vault, note)
+    assert found == ["1 note(s) linked more than once (Achievement/Thing)",
+                     "1 link(s) to an ad", "1 dated section(s)"]
+
+
+def test_ads_keep_dated_sections_and_hubs_link_freely(tmp_path):
+    vault = vault_with(tmp_path, "[[Achievement/Thing]]")
+    ad = vault.path / "Annunci" / "Acme.md"
+    write(ad, "[[Annunci/_Indice]] [[Achievement/Thing]]\n## Esito 12/10/2026\nno")
+    hub = vault.path / "Home.md"
+    write(hub, "[[Annunci/Acme]] [[Annunci/Acme]] [[Lacune]]")
+    assert check_evidence.sediment(vault, ad) == []
+    assert check_evidence.sediment(vault, hub) == []
+
+
+def test_sediment_is_reported_never_a_problem(tmp_path):
+    vault = vault_with(tmp_path, "[[Achievement/Thing]] [[Achievement/Thing]]")
+    reports, problems = check_evidence.audit(vault, [])
+    assert problems == []
+    assert ("sediment", "Skills/Go.md: 1 note(s) linked more than once "
+                        "(Achievement/Thing)") in reports
+
+
+def test_links_into_the_enclosing_obsidian_vault_resolve(tmp_path):
+    (tmp_path / ".obsidian").mkdir()
+    write(tmp_path / "10_Projects" / "Plan.md", "plan")
+    vault = vault_with(tmp_path, "[[Achievement/Thing]] [[10_Projects/Plan]]")
+    assert vault.resolves_outside("10_Projects/Plan")
+    assert not vault.resolves_outside("10_Projects/Missing")
+    assert check_evidence.audit(vault, [])[1] == []

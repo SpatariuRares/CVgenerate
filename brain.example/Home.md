@@ -4,8 +4,9 @@ tipo: indice
 
 # Second brain — CV
 
-This vault is the **source of truth** about your career. `assets/content*.json`
-is not where the CV "lives" any more: it is an **output** generated from here.
+This vault is the **source of truth** about your career. `profiles/*/content.json`
+and its mirrors are not where the CV "lives": they are an **output** generated
+from here.
 
 The rule everything else rests on: **a fact is written once, here.** If a number
 shows up in two CVs with two different values, it gets fixed in this vault, not
@@ -23,7 +24,7 @@ in the JSON.
 | `Ads/` | One file per tailored application | `#annuncio` |
 
 Cross-cutting notes: [[Personal details]], [[Metrics]], [[Certifications]],
-[[Gaps]], [[Open questions]], [[Skills/_Index]], [[Ads/_Index]].
+[[Gaps]], [[Open questions]], [[Research]], [[Skills/_Index]], [[Ads/_Index]].
 
 ## The part that makes this vault worth keeping
 
@@ -53,16 +54,18 @@ Then the execution: the skill carries the formulation into the files and rebuild
 
 ## Workflow B — a tailored application
 
-1. Create `Ads/<company>.md` from [[Ads/_Template ad]]
-2. Paste the ad **in full** — the exact keywords matter more than the meaning
-3. Compare them against [[Skills/_Index]]: what you really have, what is an
+1. Check the ad against [[Research]]: what you are looking for and what you discard
+2. Create `Ads/<company>.md` from [[Ads/_Template ad]] and paste the ad **in full**
+   — the exact keywords matter more than the meaning
+3. Check the company behind it (`## Company` section, criteria in [[Research]])
+4. Compare the keywords against [[Skills/_Index]]: what you really have, what is an
    alias, what is missing
-4. Before declaring a gap, **look at the repos** (golden rule 4)
-5. Pick the achievements covering the most keywords and order them by coverage
-6. What is genuinely missing goes to [[Gaps]], the application to [[Ads/_Index]]
+5. Before declaring a gap, **look at the repos** (golden rule 4)
+6. Pick the achievements covering the most keywords and order them by coverage
+7. What is genuinely missing goes to [[Gaps]], the application to [[Ads/_Index]]
 
-Then the execution: the skill writes `content_<TAG>.json` and its translation
-mirror, builds the PDFs and stops if anything overflows.
+Then the execution: the skill writes `profiles/<TAG>/content.json` and its
+mirrors, builds the PDFs and stops if anything overflows.
 
 ## Technical limits to respect (learned the hard way)
 
@@ -77,11 +80,12 @@ breaks silently.
 - A two-column layout is an ATS risk: for job portals use `--ats`
 
 These no longer need checking by eye: `scripts/build.sh <TAG>` exits non-zero if
-the content overflows or if the translation mirror does not match.
+the content overflows or if a mirror does not match.
 
-Golden rules 1 and 2 are not checked by eye either:
+Golden rules 1, 2 and 7 are not checked by eye either:
 `scripts/check_numbers.py` refuses a figure that is not in [[Metrics]], and
-`scripts/check_evidence.py` a skill with no evidence or a dead wikilink.
+`scripts/check_evidence.py` a skill with no evidence, a dead wikilink, or a note
+that has turned into a diary.
 
 ## Golden rules
 
@@ -96,3 +100,32 @@ Golden rules 1 and 2 are not checked by eye either:
    "testing is missing" when the testing was there all along.
 5. **Professional and personal do not blur.** A language you use as a hobby is
    written as such. An ambiguity on the CV surfaces at the first interview.
+6. **Text reads as a person wrote it**, in the CV and in form answers alike. If
+   a humanizing skill is available (e.g. `humanize-writing`), every text goes
+   through it before delivery. This is not a style preference: a CV with the
+   rhythm of generated text loses credibility with someone who reads thirty a
+   day. The usual targets: the em dash used as a dramatic aside, *"not only X,
+   but Y"*, a trailing participle (*"ensuring..."*, *"improving..."*), the same
+   twenty-word sentence six times, the paragraph that ends with a bow. Cutting
+   the tics also frees space on the page.
+7. **How to write in this vault.** Notes that grow by appending turn into
+   diaries nobody can read.
+   - **A note describes the state of today.** When a fact changes, rewrite the
+     line that says it; the history of how it got there lives in the vault's
+     git history, not in dated headings.
+   - **A fact has one home**, and every other place links or names it:
+
+     | Fact | Home |
+     |---|---|
+     | a number | [[Metrics]] |
+     | a verified gap | [[Gaps]], one row of the table |
+     | the evidence of a skill | its note in `Skills/`, or its row in `Skills/_Index` |
+     | the wording of a bullet | the `Achievements/` or `Projects/` note |
+     | what a profile is made of today | the note in `Profiles/` |
+     | a question only you can close | [[Open questions]], while it is open; once closed, it leaves |
+     | what was done for an application | the ad's note |
+
+   - **A link is the parent or a proof, once per note.** An ad links
+     `Ads/_Index` and the notes it uses as proof; a skill links its achievement
+     or project. Where a line came from (*"confirmed for ad X"*) is written as
+     text, or not at all.

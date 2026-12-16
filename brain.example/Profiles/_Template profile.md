@@ -6,7 +6,7 @@ tag_cv:
 
 # Profile: {{Name}}
 
-The recipe for one CV. `tag_cv` is the `<TAG>` in `assets/content_<TAG>.json`.
+The recipe for one CV. `tag_cv` is the `<TAG>` in `profiles/<TAG>/content.json`.
 
 ## Who this is for
 

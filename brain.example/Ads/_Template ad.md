@@ -9,7 +9,8 @@ esito:
 
 # {{Company}} — {{Role}}
 
-**Source:** (link) · **Date:** · **Outcome:**
+**Source:** (link) · **Date:** · **Posted:** (the ad's own date, if shown) · **Outcome:**
+**Form:** language · letter pasted or attached (if the form has one)
 
 ## The ad
 
@@ -17,6 +18,26 @@ esito:
 (paste the full text here, without summarising it:
 the exact keywords matter more than the meaning)
 ```
+
+## Company — checked on DD/MM/YYYY
+
+**Verdict:** 🟢 / 🟡 / 🔴 — one sentence
+**Who they are:** own product / consultancy / recruiting agency · location · size (source)
+
+| Signal | Found | Source | Check | Weight |
+|---|---|---|---|---|
+| Model | | | read / preview / not verified | 🟢 / 🟡 / 🔴 / — |
+| End client and where the work is done | | | | |
+| Review score | | | | |
+| Recurring themes in reviews | | | | |
+| Reposting | | | | |
+
+**Questions for the first call:**
+
+1.
+
+Criteria and thresholds live in [[Research]], section "Company red flags".
+Written by the `indagine-azienda` skill.
 
 ## Extracted keywords
 
@@ -48,6 +69,8 @@ Ordered by **keyword coverage**, not chronologically.
 ## Gaps that surfaced
 
 Carry them to [[Gaps]] if they recur across several ads.
+
+Related: [[Ads/_Index]].
 
 ## The honest gap
 

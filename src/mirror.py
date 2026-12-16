@@ -1,6 +1,6 @@
 """The content JSON and its mirrors: what each field is, and how it reaches a PDF.
 
-`assets/content_<TAG>.json` is the CV in English. `translations/translations_<TAG>_it.json`
+`profiles/<TAG>/content.json` is the CV in English. `profiles/<TAG>/mirror_it.json`
 is the mirror: not a string cache but a full copy of the CV in Italian, written
 from the vault. The Italian PDF is the content file with the mirror applied on
 top, and the way each field is applied is not uniform:

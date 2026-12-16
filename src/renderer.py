@@ -8,6 +8,9 @@ from .models import CVData, JobExperience, Project
 from .photo import cover_fit_box
 
 PRIVACY_NOTICE_TOP = LAYOUT.page_height - 20
+# Distance from the top of a section title's 6 mm cell to the top of its 10 pt
+# capitals, measured on the rendered PDF (20/10/2026).
+SECTION_TITLE_CAP_OFFSET = 1.6
 
 
 class ModernCV(CVDocument):
@@ -91,19 +94,26 @@ class ModernCV(CVDocument):
             
         return current_y + line_height + LAYOUT.pill_group_gap
 
-    def section_title(self, title, x_pos, is_sidebar=False):
+    def section_title(self, title, x_pos, is_sidebar=False, top_margin=None):
         title = self.sanitize_text(title)
         current_y = self.get_y()
-        top_margin = 5 if is_sidebar else 4
+        if top_margin is None:
+            top_margin = 5 if is_sidebar else 4
         self.set_xy(x_pos, current_y + top_margin)
         
-        self.set_font('Arial', 'B', 11)
+        # A label, not a title: one step below the 11 pt bold of a job or a
+        # project, and told apart by caps and tracking rather than size alone.
+        # 10 pt with 0.3 tracking is never wider than the old 11 pt untracked,
+        # so no sidebar title grows past the column.
+        self.set_font('Arial', 'B', 10)
+        self.set_char_spacing(0.3)
         if is_sidebar:
             self.set_text_color(*THEME.primary)
         else:
             self.set_text_color(*THEME.text_dark)
-            
+
         self.cell(0, 6, title.upper(), 0, 1, 'L')
+        self.set_char_spacing(0)
         
         # Accent Line
         self.set_draw_color(*THEME.accent)
@@ -111,7 +121,7 @@ class ModernCV(CVDocument):
         self.line(x_pos, self.get_y(), x_pos + 12, self.get_y())
         
         # Gray Line
-        line_len = 50 if is_sidebar else LAYOUT.main_width
+        line_len = LAYOUT.sidebar_width if is_sidebar else LAYOUT.main_width
         self.set_draw_color(*THEME.line_gray)
         self.set_line_width(0.3)
         self.line(x_pos + 12, self.get_y(), x_pos + line_len, self.get_y())
@@ -167,11 +177,15 @@ class ModernCV(CVDocument):
         self.set_xy(8, 8)
         self.cell(0, 10, self.sanitize_text(translate_data.name), 0, 1, 'L')
         
-        # Title
-        self.set_font('Arial', 'I', 11)
-        self.set_text_color(148, 163, 184) # Custom Slate 400 for header
+        # Title: the role is the recruiter's first filter, so it is upright
+        # and a size up from the old 11 pt italic. Light text on the dark band
+        # gets a little tracking to stay open.
+        self.set_font('Arial', '', 12)
+        self.set_char_spacing(0.6)
+        self.set_text_color(*THEME.header_subtitle)
         self.set_xy(8, 18)
         self.cell(0, 8, self.sanitize_text(translate_data.title), 0, 1, 'L')
+        self.set_char_spacing(0)
 
     def measure_sidebar_height(self, data: CVData) -> float:
         """Height of the sidebar sections, in mm, independent of where they start.
@@ -235,9 +249,11 @@ class ModernCV(CVDocument):
         # Privacy Notice (bottom of sidebar)
         self.set_y(-20)
         self.set_x(x)
-        self.set_font('Arial', 'I', 5.5)
-        self.set_text_color(148, 163, 184)
-        self.multi_cell(w, 3, self.sanitize_text(data.privacy_notice))
+        # 6 pt upright in the body colour: the old 5.5 pt italic slate-400 was
+        # 2.4:1 on the sidebar, unreadable on paper.
+        self.set_font('Arial', '', 6)
+        self.set_text_color(*THEME.secondary)
+        self.multi_cell(w, 3, self.sanitize_text(data.privacy_notice), align='L')
 
     def render_sidebar_sections(self, data: CVData, x: float, w: float) -> float:
         """Render every sidebar section from the current y. Returns the bottom y."""
@@ -259,12 +275,14 @@ class ModernCV(CVDocument):
 
         self.set_x(x)
         self.set_font('Arial', 'B', 9)
+        self.set_text_color(*THEME.primary)
         self.cell(w, 5, self.sanitize_text(data.header_secondary), 0, 1)
         new_y = self.render_skill_pills(x, self.get_y(), w, data.skills_secondary)
         self.set_y(new_y)
-        
+
         self.set_x(x)
         self.set_font('Arial', 'B', 9)
+        self.set_text_color(*THEME.primary)
         self.cell(w, 5, self.sanitize_text(data.header_tertiary), 0, 1)
         new_y = self.render_skill_pills(x, self.get_y(), w, data.skills_tertiary)
         self.set_y(new_y)
@@ -278,7 +296,8 @@ class ModernCV(CVDocument):
 
         # Languages
         self.section_title(data.header_lang, x, True)
-        self.set_font('Arial', '', 9)
+        self.set_font('Arial', '', 9.5)
+        self.set_text_color(*THEME.secondary)
         for lang in data.languages:
             self.set_x(x)
             self.cell(w, 5, self.sanitize_text(lang), 0, 1) 
@@ -289,10 +308,13 @@ class ModernCV(CVDocument):
         for edu_title, edu_school, edu_details in data.education:
             self.set_x(x)
             self.set_font('Arial', 'B', 9.5)
+            self.set_text_color(*THEME.primary)
             self.cell(w, 5, self.sanitize_text(edu_title), 0, 1)
             self.set_font('Arial', '', 9.5)
+            self.set_text_color(*THEME.secondary)
             self.set_x(x)
-            self.multi_cell(w, 4.5, self.sanitize_text(f"{edu_school} ({edu_details})"))
+            self.multi_cell(w, 4.5, self.sanitize_text(f"{edu_school} ({edu_details})"),
+                            align='L')
             self.ln(2)
 
         return self.get_y()
@@ -327,15 +349,21 @@ class ModernCV(CVDocument):
               f"(each contact/language line costs ~5 mm).")
 
     def render_main_column(self, data: CVData):
-        self.set_y(LAYOUT.header_height + 4)
         x = LAYOUT.main_margin_left
         w = LAYOUT.main_width
 
-        # Profile
-        self.section_title(data.header_profile, x)
+        # Profile: its cap height lines up with the top of the photo ring, so
+        # the two columns start on one line instead of 8 mm apart.
+        ring_top = (LAYOUT.header_height + LAYOUT.photo_top_gap
+                    - LAYOUT.photo_ring_width / 2)
+        self.set_y(ring_top - SECTION_TITLE_CAP_OFFSET)
+        self.section_title(data.header_profile, x, top_margin=0)
+        # Left-aligned everywhere in the main column: justified text with no
+        # hyphenation opens wide gaps between Italian words.
         self.set_font('Arial', '', 10)
+        self.set_text_color(*THEME.secondary)
         self.set_x(x)
-        self.multi_cell(w, 5, self.sanitize_text(data.profile_summary))
+        self.multi_cell(w, 5, self.sanitize_text(data.profile_summary), align='L')
         self.ln(2)
 
         # Work Experience
@@ -353,7 +381,8 @@ class ModernCV(CVDocument):
         self.section_title(data.header_certs, x)
         self.set_x(x)
         self.set_font('Arial', '', 10)
-        self.multi_cell(w, 5, self.sanitize_text(data.certifications))
+        self.set_text_color(*THEME.secondary)
+        self.multi_cell(w, 5, self.sanitize_text(data.certifications), align='L')
 
         overflow = self.get_y() - LAYOUT.main_bottom_limit
         if overflow > 0:
@@ -382,17 +411,38 @@ class ModernCV(CVDocument):
               f"Trim a bullet (each wrapped line costs ~4.5 mm).")
 
     def render_job_entry(self, job: JobExperience, x_pos, width):
-        # Role & Company
-        self.set_x(x_pos)
-        self.set_font('Arial', 'B', 11) 
+        # The employer leads: two jobs with the same role title read as two
+        # jobs only if the company comes first. The dates sit on the same line,
+        # right-aligned, so they form one column down the page.
+        company = self.sanitize_text(job.company)
+        date = self.sanitize_text(job.date)
+        y = self.get_y()
+
+        self.set_font('Arial', '', 10)
+        date_w = self.get_string_width(date) + 2 * self.c_margin
+        self.set_font('Arial', 'B', 11)
+        company_w = self.get_string_width(company) + 2 * self.c_margin
+        shares_line = company_w + date_w + 4 <= width
+
+        self.set_xy(x_pos, y)
         self.set_text_color(*THEME.text_dark)
-        self.cell(width, 5, self.sanitize_text(job.role), 0, 1)
-        
+        self.cell(width - date_w if shares_line else width, 5, company, 0, 1)
+
+        # Role under the company; the date moves down with it when the
+        # company name is too long to share a line.
         self.set_x(x_pos)
-        self.set_font('Arial', 'B', 10)
+        self.set_font('Arial', '', 10)
         self.set_text_color(*THEME.secondary)
-        self.cell(width, 5, self.sanitize_text(f"{job.company}  |  {job.date}"), 0, 1)
-        
+        self.cell(width if shares_line else width - date_w, 5,
+                  self.sanitize_text(job.role), 0, 0 if not shares_line else 1)
+        self.set_text_color(*THEME.secondary)
+        if shares_line:
+            self.set_xy(x_pos + width - date_w, y)
+            self.cell(date_w, 5, date, 0, 0, 'R')
+            self.set_xy(x_pos, y + 10)
+        else:
+            self.cell(date_w, 5, date, 0, 1, 'R')
+
         self.render_bullets(job.description, x_pos, width)
 
     def render_project_entry(self, proj: Project, x_pos, width):
@@ -402,17 +452,23 @@ class ModernCV(CVDocument):
         self.set_text_color(*THEME.text_dark)
         self.cell(width, 5, self.sanitize_text(proj.title), 0, 1)
         
-        # Tech Stack and Link
+        # Tech Stack and Link: regular weight, a supporting line under the title
         self.set_x(x_pos)
-        self.set_font('Arial', 'B', 9)
+        self.set_font('Arial', '', 9)
         self.set_text_color(*THEME.secondary)
-        
+
         tech_text = " | ".join(proj.technologies)
         if proj.link:
             # Only the URL carries the annotation, so the tech list stays plain.
             prefix = self.sanitize_text(f"{tech_text} - ")
-            self.cell(self.get_string_width(prefix), 5, prefix, 0, 0)
             link = self.sanitize_text(proj.link)
+            # The text starts one cell margin in, so that is all it may add.
+            if self.get_string_width(prefix + link) + self.c_margin > width:
+                # Too long for one line: the link gets its own, inside the column.
+                self.cell(width, 5, self.sanitize_text(tech_text), 0, 1)
+                self.set_x(x_pos)
+            else:
+                self.cell(self.get_string_width(prefix), 5, prefix, 0, 0)
             self.cell(self.get_string_width(link), 5, link, 0, 1,
                       link=self.project_link(proj.link))
         else:
@@ -432,6 +488,6 @@ class ModernCV(CVDocument):
             self.cell(bullet_indent, 4.5, chr(149), 0, 0, 'R')
             current_y = self.get_y()
             self.set_xy(x_pos + text_indent, current_y)
-            self.multi_cell(width - text_indent, 4.5, self.sanitize_text(item))
+            self.multi_cell(width - text_indent, 4.5, self.sanitize_text(item), align='L')
 
         self.ln(3)

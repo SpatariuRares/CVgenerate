@@ -11,7 +11,7 @@ Every number that ends up in a CV must be in this table, with its source.
 | Number | Context | Source | Status |
 |---|---|---|---|
 | **N** things | [[Achievements/...]] | direct experience | ✅ |
-| **N → M** people | [[Achievements/...]] | direct experience | ✅ |
+| **N → M** people | another `Achievements/` note | direct experience | ✅ |
 | **N+** downloads | [[Projects/...]] | platform figure | ✅ verifiable |
 | **many** records | dataset size | personal estimate | ⚠️ vague |
 

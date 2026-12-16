@@ -1,21 +1,21 @@
 """Check the keyword table of a job ad against the PDF a parser actually reads.
 
-`brain/Ads/<company>.md` claims which of the ad's keywords made it into the CV.
-That claim is about the vault; nothing else ever checks it against the generated
-file. An ATS matches **strings**, not concepts - `ES6+` does not contain
-`JavaScript` - and a frontend CV can ship with no occurrence of the word
-"JavaScript" in it without anything complaining.
+`brain/Annunci/<company>.md` claims which of the ad's keywords made it into the
+CV. That claim is about the vault; nothing has ever checked it against the
+generated file. An ATS matches **strings**, not concepts - `ES6+` does not
+contain `JavaScript` - and this repo has already shipped a frontend CV with no
+occurrence of the word "JavaScript" in it.
 
 This reads the claims from the note, extracts the text of the ATS PDFs (the
 single-column ones, which are what a portal parses) and reports which claimed
 keywords are genuinely present.
 
-    scripts/check_keywords.py brain/Ads/acme.md ACME
+    scripts/check_keywords.py brain/Annunci/ACME.md FE
 
-A keyword cell may offer alternatives separated by "/" - any one of them counts.
-Keywords phrased as a capability rather than a string ("integrations between
-systems") will not be found, and that is not a bug in the CV: the note should
-not claim them as keywords in the first place. Mark those rows `sì (concetto)`.
+A keyword cell may offer alternatives separated by "/" - any one of them
+counts. Keywords phrased as a capability rather than a string ("integrations
+between systems") will not be found, and that is not a bug in the CV: the note
+should not claim them as keywords in the first place.
 """
 
 import sys
@@ -90,7 +90,7 @@ def main(note, tag):
     claims = parse_claims(note_path)
     if not claims:
         print(f"[KEYWORDS] No keyword table found in {note} "
-              f"(expected a '## Keyword estratte' or '## Extracted keywords' section).")
+              f"(expected a '## Keyword estratte' section).")
         return 2
 
     missing, partial = [], []
@@ -138,6 +138,6 @@ def main(note, tag):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        print("usage: check_keywords.py <brain/Ads/<company>.md> [TAG]", file=sys.stderr)
+        print("usage: check_keywords.py <brain/Annunci/<company>.md> [TAG]", file=sys.stderr)
         sys.exit(2)
     sys.exit(main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else ""))

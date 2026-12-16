@@ -1,4 +1,4 @@
-"""Check the vault against golden rules 2 and 3 in brain/Home.md.
+"""Check the vault against golden rules 2, 3 and 7 in brain/Home.md.
 
 Rule 2: every skill declared in a CV has an evidence. A note in `brain/Skills/`
 that links no achievement and no project is a skill claimed on nothing, and a
@@ -12,15 +12,22 @@ reported and does not fail the run. `brain/Skills/Next.js.md` is that case.
 
 What is checked:
 
-  dead links        every [[wikilink]] in brain/ resolves to a note. Template
-                    files and links containing "..." are examples, and skipped
+  dead links        every [[wikilink]] in brain/ resolves to a note, in brain/ or
+                    in the Obsidian vault that encloses it. Template files and
+                    links containing "..." are examples, and skipped
   evidence          each Skills/ note links an Achievement/ or Progetti/ note,
                     or is tracked in Domande aperte.md
-  registry          each skill string in assets/content*.json is a Skills/ note,
+  registry          each skill string in profiles/*/content.json is a Skills/ note,
                     one of its aliases, or registered in Skills/_Index.md - the
                     alias table, the "Skill dichiarate senza nota" list, or a
                     "Registro" table. A Registro row carries the evidence next to
                     the name, which is what rule 2 is actually asking for
+  sediment          golden rule 7: a note that links the same note twice, links
+                    an ad from outside Annunci/ (where a row came from is text,
+                    not a link), or keeps dated sections instead of its current
+                    state. Ads may keep dated sections; Home and the indexes are
+                    hubs and are skipped. Reported, never a failure: rewriting a
+                    note is a decision, and the controlla-vault skill makes it
   freshness         Progetti/ notes whose `sincronizzato:` is older than 90 days,
                     which cv-da-annuncio says not to trust - resync them with
                     the evidenze-da-repo skill
@@ -36,15 +43,16 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
-from typing import NamedTuple, Optional, Tuple
+from collections import Counter
+from typing import List, NamedTuple, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src import mirror  # noqa: E402
 from src.profile import Profile  # noqa: E402
-from src.vault import (EVIDENCE_DIRS, Vault, is_placeholder, is_template,  # noqa: E402
-                       normalise, sections, table_rows)
+from src.vault import (DATED_HEADING, EVIDENCE_DIRS, Vault, is_placeholder,  # noqa: E402
+                       is_template, normalise, sections, table_rows)
 
 # Section headings of the skill index, matched as substrings of a lowercased heading.
 REGISTRY_HEADINGS = ("registro", "registry")
@@ -83,7 +91,7 @@ def check_links(vault, problems):
         for target in vault.wikilinks(path):
             if is_placeholder(target):
                 continue
-            if not resolve(target, by_path, by_name):
+            if not resolve(target, by_path, by_name) and not vault.resolves_outside(target):
                 problems.append(Problem("dead link",
                                         f"[[{target}]] in {path.relative_to(vault.path.parent)}",
                                         path))
@@ -103,6 +111,34 @@ def check_evidence(vault, reports, problems):
         else:
             problems.append(Problem("no evidence", f"{where} links no achievement and no project",
                                     path))
+
+
+def sediment(vault, path) -> List[str]:
+    """What golden rule 7 finds in one note, one phrase per kind; empty when clean."""
+    if is_template(path) or vault.is_hub(path):
+        return []
+    targets = [target.strip() for target in vault.wikilinks(path)]
+    counts = Counter(targets)
+    found = []
+    repeated = sorted(t for t, n in counts.items() if n > 1)
+    if repeated:
+        found.append(f"{len(repeated)} note(s) linked more than once ({', '.join(repeated[:3])})")
+    ad_links = [t for t in counts if vault.is_ad_link(t)]
+    if ad_links:
+        where = "another ad" if vault.is_ad(path) else "an ad"
+        found.append(f"{len(ad_links)} link(s) to {where}")
+    if not vault.is_ad(path):
+        dated = len(DATED_HEADING.findall(vault.text(path)))
+        if dated:
+            found.append(f"{dated} dated section(s)")
+    return found
+
+
+def check_sediment(vault, reports):
+    for path in vault.notes():
+        found = sediment(vault, path)
+        if found:
+            reports.append(("sediment", f"{vault.relative(path)}: {'; '.join(found)}"))
 
 
 def registry(vault):
@@ -198,6 +234,7 @@ def audit(vault, profiles, stale_days=90) -> Tuple[list, list]:
     check_evidence(vault, reports, problems)
     check_registry(registry(vault), profiles, reports, problems)
     check_freshness(vault, stale_days, reports)
+    check_sediment(vault, reports)
     return reports, problems
 
 

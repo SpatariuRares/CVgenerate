@@ -59,6 +59,6 @@ def write(path: Path, data) -> Path:
 def repo(tmp_path):
     """A repo root with one profile `T`: content file and Italian mirror."""
     content = content_dict()
-    write(tmp_path / "assets" / "content_T.json", content)
-    write(tmp_path / "translations" / "translations_T_it.json", mirror_dict(content))
+    write(tmp_path / "profiles" / "T" / "content.json", content)
+    write(tmp_path / "profiles" / "T" / "mirror_it.json", mirror_dict(content))
     return tmp_path

@@ -28,8 +28,14 @@ EVIDENCE_DIRS = ("Achievement", "Achievements", "Progetti", "Projects")
 PROJECT_DIRS = ("Progetti", "Projects")
 # Where a note can carry or break an evidence: the claim, and what satisfies it.
 EVIDENCE_GRAPH_DIRS = (SKILLS_DIR,) + EVIDENCE_DIRS
+AD_DIRS = ("Annunci", "Ads")
+# Navigation notes: they link everything below them by design.
+HUB_FILES = INDEX_FILES + ("Home.md",)
+# The folder that marks the root of the Obsidian vault `brain/` may live inside.
+OBSIDIAN_MARKER = ".obsidian"
 
 WIKILINK = re.compile(r"\[\[([^\]\[|#]+)")
+DATED_HEADING = re.compile(r"(?m)^#{2,3} .*\b\d{1,2}/\d{1,2}/\d{4}\b")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---", re.DOTALL)
 
 
@@ -122,6 +128,36 @@ class Vault:
     @property
     def projects_dir(self) -> Path:
         return self.pick(*PROJECT_DIRS)
+
+    def relative(self, path: Path) -> Optional[Path]:
+        """The path inside the vault, or None when it lies outside."""
+        try:
+            return Path(path).resolve().relative_to(self.path.resolve())
+        except ValueError:
+            return None
+
+    def is_ad(self, path: Path) -> bool:
+        rel = self.relative(path)
+        return rel is not None and len(rel.parts) >= 2 and rel.parts[0] in AD_DIRS
+
+    def is_hub(self, path: Path) -> bool:
+        return Path(path).name in HUB_FILES
+
+    def is_ad_link(self, target: str) -> bool:
+        """A link to one ad. The ad index is a hub, not an ad."""
+        parts = target.strip().split("/")
+        return len(parts) >= 2 and parts[0] in AD_DIRS and parts[-1] + ".md" not in INDEX_FILES
+
+    def resolves_outside(self, target: str) -> bool:
+        """Does `target` name a note elsewhere in the Obsidian vault that encloses
+        this one? `brain/` can be one folder of a larger vault, and Obsidian
+        resolves `[[10_Projects/Auxio/piano]]` from that vault's root."""
+        if "/" not in target:
+            return False
+        for parent in self.path.resolve().parents:
+            if (parent / OBSIDIAN_MARKER).is_dir():
+                return (parent / f"{target.strip()}.md").is_file()
+        return False
 
     def in_evidence_graph(self, path: Path) -> bool:
         """Is this a note that can carry or break an evidence?"""

@@ -25,7 +25,7 @@ Matching is by digits, not by meaning: a 6 anywhere in the table satisfies any
 figure attached to the wrong fact. That judgement stays human.
 
     scripts/check_numbers.py                      # every profile
-    scripts/check_numbers.py assets/content_AI.json
+    scripts/check_numbers.py profiles/AI/content.json
 
 What is deliberately not scanned: `contacts`, `name`, `photo`, the date fields,
 the skill lists and `privacy_notice`. A phone number, `Java 17` and the article
@@ -199,8 +199,8 @@ def main(argv):
         profiles = [(p.content, p) for p in Profile.all(ROOT)]
 
     if not profiles:
-        print("[NUMBERS] No content file yet - copy assets/content_example.json to "
-              "assets/content.json and build from the vault.")
+        print("[NUMBERS] No content file yet - copy profiles/example/content.json to "
+              "profiles/base/content.json and build from the vault.")
         return 0
 
     status, total = 0, 0

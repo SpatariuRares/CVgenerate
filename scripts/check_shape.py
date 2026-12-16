@@ -1,6 +1,6 @@
 """Structural check between a content JSON and its Italian mirror.
 
-`translations/translations_<TAG>_it.json` is not a string cache: it is a full
+`profiles/<TAG>/mirror_it.json` is not a string cache: it is a full
 copy of the CV in Italian. Nothing in the pipeline notices when the two drift
 apart, so editing the content file alone produces a stale Italian PDF with no
 error.

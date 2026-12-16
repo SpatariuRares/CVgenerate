@@ -1,24 +1,23 @@
 .venv
 **/__pycache__/*
+.pytest_cache/
 
 # Personal CV data stays out of this repo: it is a generator, not a CV.
-# `content_example.json` is the tracked template and is re-included below.
+# `profiles/example/` is the tracked template and is re-included below.
+profiles/*
+!profiles/example/
 *.pdf
-assets/content.json
-assets/content_*.json
-!assets/content_example.json
+output/
 assets/photos/
-translations/*
-output/*
 
-# Secrets: real values live here, never in git. Copy .env.example to start.
+# The career vault: copy brain.example/ to brain/ and fill it in. Never part of
+# this repo.
+/brain
+
+# Secrets: nothing in the pipeline reads them, but keep them out regardless.
 .env
 .env.local
 
 # macOS
 .DS_Store
 **/.DS_Store
-
-# Notes/vault folder some users keep alongside the generator as the source
-# their content JSON is written from. Never part of this repo.
-brain/

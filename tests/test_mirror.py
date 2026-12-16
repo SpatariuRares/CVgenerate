@@ -73,7 +73,7 @@ def test_load_english_skips_the_mirror_and_italian_requires_it(repo):
     try:
         mirror.load(p, "it")
     except FileNotFoundError as exc:
-        assert "translations_T_it.json does not exist" in str(exc)
+        assert "profiles/T/mirror_it.json does not exist" in str(exc)
     else:
         raise AssertionError("a missing mirror must be an error, not a translation")
 

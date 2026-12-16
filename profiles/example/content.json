@@ -1,7 +1,13 @@
 {
     "name": "YOUR NAME",
     "title": "YOUR JOB TITLE",
-    "photo": "",
+    "headers": {
+        "header_primary": "TECHNICAL SKILLS",
+        "header_secondary": "Mobile",
+        "header_tertiary": "Backend & Tools",
+        "header_soft": "KEY SKILLS"
+    },
+    "photo": "assets/photos/photo.jpg",
     "contacts": [
         "City, Country",
         "+00 123 456 7890",
@@ -50,17 +56,18 @@
     ],
     "personal_projects": [
         {
-            "title": "Portfolio Website",
+            "title": "Workout Planner Plugin",
             "technologies": [
                 "TypeScript",
-                "React",
-                "CSS"
+                "SCSS",
+                "CSS",
+                "Chart.js"
             ],
             "description": [
-                "A personal portfolio site that presents selected projects, experience, and contact information.",
-                "Built with reusable components and responsive layouts so the content is easy to update."
+                "A comprehensive Obsidian plugin designed to visualize workout data.",
+                "It converts workout log files into interactive charts, tables, and timers, helping users track their fitness progress over time."
             ],
-            "link": "github.com/username/portfolio"
+            "link": "github.com/username/project"
         }
     ],
     "certifications": "Certifications list...",

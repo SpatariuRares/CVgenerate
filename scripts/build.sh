@@ -2,9 +2,9 @@
 #
 # Build every PDF for one CV profile and fail loudly if any of them is broken.
 #
-#   scripts/build.sh          -> assets/content.json     -> output/base/
-#   scripts/build.sh FE       -> assets/content_FE.json  -> output/FE/
-#   scripts/build.sh ACME   -> assets/content_ACME.json -> output/ACME/
+#   scripts/build.sh          -> profiles/base/content.json     -> output/base/
+#   scripts/build.sh FE       -> profiles/FE/content.json  -> output/FE/
+#   scripts/build.sh ACME   -> profiles/ACME/content.json -> output/ACME/
 #   LANGS=en scripts/build.sh AI  -> only the English pair
 #
 # The folder carries which profile it is; the file names inside it follow
