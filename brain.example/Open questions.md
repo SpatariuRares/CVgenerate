@@ -1,6 +1,6 @@
 ---
-tipo: riferimento
-tag: domanda
+type: reference
+tag: question
 ---
 
 # Open questions

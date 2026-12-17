@@ -1,6 +1,6 @@
 ---
 name: sync-projects
-description: Monthly refresh of every brain/Projects/ note against its GitHub repo - clone, read what changed since `sincronizzato:`, rewrite the facts that moved (stato, stack, dimensions), and list repos that have no note. Runs unattended once a month via scripts/sync-projects.sh; use it by hand when asked "aggiorna i progetti", "sync progetti", "cosa è cambiato nei repo", "refresh the project notes".
+description: Monthly refresh of every brain/Projects/ note against its GitHub repo - clone, read what changed since `synced:`, rewrite the facts that moved (stato, stack, dimensions), and list repos that have no note. Runs unattended once a month via scripts/sync-projects.sh; use it by hand when asked "aggiorna i progetti", "sync progetti", "cosa è cambiato nei repo", "refresh the project notes".
 ---
 
 # Monthly refresh of the project notes
@@ -27,7 +27,7 @@ the section *Writing back into the vault* of
   section or an "update of ..." paragraph;
 - a number (modules, tests, downloads, stars) goes to `brain/Metrics.md` with
   its source and date first; a count already in `Metrics.md` is realigned there;
-- `sincronizzato:` becomes today only on notes whose repo was really read.
+- `synced:` becomes today only on notes whose repo was really read.
 
 **Never edit** `## Formulations`, decisions written by the human (lines such as
 "⛔ NOT an evidence", "declared by the human"), `profiles/`, `output/`, or
@@ -42,11 +42,11 @@ vault, where the human reviews them with `git diff`.
 ## Procedure
 
 1. **List the notes.** Every `brain/Projects/*.md` with `repo:` in the
-   frontmatter. Note the repo, `percorso:` if any, and `sincronizzato:`.
+   frontmatter. Note the repo, `path:` if any, and `synced:`.
 2. **Inventory GitHub:**
    `gh repo list <github-user> --limit 200 --json name,visibility,primaryLanguage,pushedAt,isFork,isArchived,description`.
-   A note whose repo has `pushedAt` older than its `sincronizzato:` has nothing
-   new: skip the clone, only bump `sincronizzato:`. An archived repo is a fact
+   A note whose repo has `pushedAt` older than its `synced:` has nothing
+   new: skip the clone, only bump `synced:`. An archived repo is a fact
    worth writing (see step 4).
 3. **Fan out, one agent per repo that moved**, all in a single message, using
    the `general-purpose` agent with this brief, filled in:
@@ -79,8 +79,8 @@ vault, where the human reviews them with `git diff`.
    unread.
 4. **Write back, centrally**, from the collected tables, one edit per fact,
    following the rules above:
-   - the frontmatter: `linguaggio:` if the main language changed,
-     `sincronizzato:` to today;
+   - the frontmatter: `language:` if the main language changed,
+     `synced:` to today;
    - a sentence the repo has made false gets rewritten to what is true now;
    - a new dependency with an import site gets a row in the note's evidence
      table; the matching `Skills/` note is not touched, it goes in the report;

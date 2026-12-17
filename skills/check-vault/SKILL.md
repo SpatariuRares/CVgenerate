@@ -30,7 +30,7 @@ excluded.
 | Check | Catches | Does not catch |
 |---|---|---|
 | `check_numbers` | an invented figure, an inflated one (`over 4` where the table says exactly 4) | a real figure attached to the wrong fact - matching is by digits, not by meaning |
-| `check_evidence` | a dead wikilink, a `Skills/` note linking no achievement or project, a skill string no note and no index line knows about, a stale `sincronizzato:`; and, reported only, **sediment** (rule 7): a note linking the same note twice, linking an ad from outside `Ads/`, or keeping dated sections | whether the evidence is any good |
+| `check_evidence` | a dead wikilink, a `Skills/` note linking no achievement or project, a skill string no note and no index line knows about, a stale `synced:`; and, reported only, **sediment** (rule 7): a note linking the same note twice, linking an ad from outside `Ads/`, or keeping dated sections | whether the evidence is any good |
 | `check_shape` | an entry added, removed or split on one side only; a value the mirror carries for a field no PDF reads from it (reported, not failed) | a reworded bullet - shape, not wording |
 
 What no script covers, and the audit still has to look at by eye: whether a
@@ -53,7 +53,7 @@ Golden rule 3: **an inconsistency gets resolved, not chosen.** Two CVs saying
 different things about the same fact is not a style difference - it goes in
 `brain/Open questions.md` until the truth is known.
 
-A stale `sincronizzato:` or a suspected gap is not this skill's to answer: hand
+A stale `synced:` or a suspected gap is not this skill's to answer: hand
 it to `repo-evidence`, which looks at the code.
 
 ## Procedure

@@ -126,7 +126,7 @@ re-run them.
 If the row is missing, the candidacy is invisible to `application-status` and to
 the next session - that skill owns the reconciliation and the row is the only
 thing keeping the history real. **An outcome is only ever the human's**: never
-write one, and never upgrade `da candidare` to anything because the files look
+write one, and never upgrade `to apply` to anything because the files look
 ready.
 
 ## How to report

@@ -86,7 +86,7 @@ prevent.
 4. **Verify every ❌ and 🟡 against the real code** - this is the
    `repo-evidence` skill, which owns the procedure: alias table first, then
    the repos (private included), then the vault gets the verdict. Do not write
-   into `Gaps.md` from here. If a `Projects/` note's `sincronizzato:` date is
+   into `Gaps.md` from here. If a `Projects/` note's `synced:` date is
    older than ~3 months, that skill resyncs it.
    The CV is not the measure of what this person can do - the repos are.
 5. **Pick the starting profile** and select achievements by keyword coverage, not
@@ -111,7 +111,7 @@ prevent.
    comes out of the note.
 10. **Close the loop:** promote to the profile (below), record real gaps as
     rows of `brain/Gaps.md`, add the row to `brain/Ads/_Index.md` with
-    `esito: da candidare`, and note interview prep in the ad's note. Every
+    `outcome: to apply`, and note interview prep in the ad's note. Every
     write follows golden rule 7 of `brain/Home.md`: rewrite the current state
     in the fact's one home, link only parent and proof.
     When `brain/Open questions.md` holds more than five open questions,

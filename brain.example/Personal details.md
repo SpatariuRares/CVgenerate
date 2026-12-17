@@ -1,6 +1,6 @@
 ---
-tipo: riferimento
-tag: anagrafica
+type: reference
+tag: personal-details
 ---
 
 # Personal details and contacts

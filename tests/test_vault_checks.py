@@ -108,3 +108,25 @@ def test_links_into_the_enclosing_obsidian_vault_resolve(tmp_path):
     assert vault.resolves_outside("10_Projects/Plan")
     assert not vault.resolves_outside("10_Projects/Missing")
     assert check_evidence.audit(vault, [])[1] == []
+
+
+def english_projects(tmp_path, front):
+    brain = tmp_path / "brain"
+    write(brain / "Home.md", "")
+    write(brain / "Projects" / "Tool.md", f"---\n{front}repo: x\n---\n")
+    return Vault.find(tmp_path)
+
+
+def test_freshness_reads_synced(tmp_path):
+    from check_evidence import check_freshness
+    reports = []
+    check_freshness(english_projects(tmp_path, f"synced: {date.today().isoformat()}\n"),
+                    90, reports)
+    assert reports == []
+
+
+def test_freshness_names_synced_when_the_date_is_missing(tmp_path):
+    from check_evidence import check_freshness
+    reports = []
+    check_freshness(english_projects(tmp_path, ""), 90, reports)
+    assert reports == [("no sync date", "brain/Projects/Tool.md has synced: (missing)")]

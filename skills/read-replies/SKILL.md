@@ -32,7 +32,7 @@ it, and nothing else should.
 Search, `-in:sent`, from the last run (`auto`: `newer_than:2d`; interactive: since
 the date the human gives, default `newer_than:7d`):
 
-- the companies of the rows whose outcome is `inviata` or `colloquio`, by
+- the companies of the rows whose outcome is `sent` or `interview`, by
   name, in one OR query (split it if it grows past ~20 names)
 - the ATS senders, whatever the company: `teamtailor`, `workable`,
   `greenhouse`, `lever`, `smartrecruiters`, `myworkday`, `inrecruiting`,
@@ -44,9 +44,9 @@ Open with `get_thread` only what the snippet does not settle.
 
 | Kind | Signs | Proposed outcome |
 |---|---|---|
-| **Rejection** | "other candidates", "not moving forward", "non è stata selezionata", "posizioni aperte" | `❌ **rifiutata** DD/MM — <the reason in their words, a few words>` |
-| **Interview** | an invitation, a booking link, a time proposed | `📞 **colloquio** <date if fixed> — <who, format>` |
-| **Test / assignment** | a coding test, a take-home, an assessment link and its deadline | `📞 **colloquio** — test by DD/MM` |
+| **Rejection** | "other candidates", "not moving forward", "non è stata selezionata", "posizioni aperte" | `❌ **rejected** DD/MM — <the reason in their words, a few words>` |
+| **Interview** | an invitation, a booking link, a time proposed | `📞 **interview** <date if fixed> — <who, format>` |
+| **Test / assignment** | a coding test, a take-home, an assessment link and its deadline | `📞 **interview** — test by DD/MM` |
 | **Request** | asks for something: availability, salary, documents, a form | unchanged; the request goes in the report |
 | **Receipt** | automatic "we received your application" | unchanged, mentioned in one line |
 | **Noise** | job alerts, newsletters, marketing from a company | ignored, not in the report |
@@ -56,7 +56,7 @@ Same company, two roles: the role decides; when it cannot, say so and ask. A
 reply from a company with **no row** (applied outside the vault) is reported
 as `not in index`; a row is written only if the human asks.
 
-A row whose outcome is already further (a rejection after `colloquio`, an
+A row whose outcome is already further (a rejection after `interview`, an
 offer) is still proposed: the latest message wins, the human confirms.
 
 ## The report

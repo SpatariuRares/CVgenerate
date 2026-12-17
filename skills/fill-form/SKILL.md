@@ -93,7 +93,7 @@ report says it was approximated.
    - A free-text answer written on the spot because the form asked something
      no file covered goes into `output/<TAG>/form_answer.md`, so what was
      sent is on disk.
-   - The `_Index.md` row becomes `✅ **inviata** DD/MM` **only when the
+   - The `_Index.md` row becomes `✅ **sent** DD/MM` **only when the
      human says it was sent.**
 
 ## Failure modes to avoid

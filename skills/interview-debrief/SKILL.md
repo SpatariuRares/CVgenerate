@@ -16,7 +16,7 @@ A technical test, a take-home, an assessment is a step of the process like an
 interview, and it is debriefed the same way: it is a round in the same table.
 **Whenever the human says a step is done** ("I did the test", "we had the
 call"), in any session and under any skill, the vault is updated in that same
-session: the `_Index.md` outcome, the note's `esito:` and `**Outcome:**` line,
+session: the `_Index.md` outcome, the note's `outcome:` and `**Outcome:**` line,
 and a row in `## Interviews`. What is certain (the date, the format) is written
 at once; how it went is asked, and written once answered.
 
@@ -81,7 +81,7 @@ today.
 | Something they asked that the CV cannot answer | **not straight into `Gaps.md`**: golden rule 4 says the code is checked first. List it for `repo-evidence`, or in `Open questions.md` if only the human can answer it |
 | A CV claim that did not survive the question | `Open questions.md`, naming the claim and the profile it is in: whether to change it is the human's call, made through `cv-from-ad` |
 | A formulation that worked | proposed for the `## Formulations` of its Achievements or Projects note; written only with a yes |
-| The outcome | the `_Index.md` row's outcome cell: `📞 **colloquio** DD/MM — <next step>`, with a yes |
+| The outcome | the `_Index.md` row's outcome cell: `📞 **interview** DD/MM — <next step>`, with a yes |
 
 Figures heard at an interview (team size, users, salary) are the company's,
 not this person's: they stay in the ad's note and never reach `Metrics.md`.

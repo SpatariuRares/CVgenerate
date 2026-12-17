@@ -28,7 +28,7 @@ What is checked:
                     state. Ads may keep dated sections; Home and the indexes are
                     hubs and are skipped. Reported, never a failure: rewriting a
                     note is a decision, and the check-vault skill makes it
-  freshness         Progetti/ notes whose `sincronizzato:` is older than 90 days,
+  freshness         Projects/ notes whose `synced:` is older than 90 days,
                     which cv-from-ad says not to trust - resync them with
                     the repo-evidence skill
 
@@ -219,11 +219,12 @@ def check_freshness(vault, stale_days, reports, today=None):
             continue
         fields = vault.frontmatter(path)
         where = f"{vault.name}/{path.parent.name}/{path.name}"
-        raw = fields.get("sincronizzato", "")
+        # `sincronizzato:` is the key of a vault written before 2.0.0.
+        raw = fields.get("synced") or fields.get("sincronizzato", "")
         try:
             age = (today - date.fromisoformat(raw)).days
         except ValueError:
-            reports.append(("no sync date", f"{where} has sincronizzato: {raw or '(missing)'}"))
+            reports.append(("no sync date", f"{where} has synced: {raw or '(missing)'}"))
             continue
         if age > stale_days:
             reports.append(("stale", f"{where} last synced {age} days ago"))

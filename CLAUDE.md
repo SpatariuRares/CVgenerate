@@ -58,7 +58,7 @@ only by rebuilding one:
   `Interview — <Company>`, only after a yes.
   **When the human says a step of a process happened** (a test done, a call held, a form
   sent), the vault is updated in that same session: the `_Index.md` outcome, the note's
-  `esito:` and `**Outcome:**` line, and a row in its `## Interviews` table - then
+  `outcome:` and `**Outcome:**` line, and a row in its `## Interviews` table - then
   `interview-debrief` asks how it went.
 - `interview-debrief` finds those events in Calendar and, once an interview is over, asks
   how it went and writes it into the ad's note (`## Interviews`), routing gaps and open

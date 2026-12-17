@@ -74,6 +74,26 @@ for you: environment, vault, an interview that writes your career into it,
 the base profile built from that vault, photo, a first build, and a check
 that nothing personal is tracked by git. It only creates what is missing.
 
+### Upgrading from 1.x
+
+2.0.0 names everything in English:
+
+- Skills, agents and scripts: `cv-da-annuncio` is `cv-from-ad`,
+  `consegna` is `final-check`, `aggiorna-progetti.sh` is `sync-projects.sh`,
+  and so on (`ls skills agents scripts`). Update scheduled jobs and prompts that
+  call the old names.
+- `find_job_ads.py` takes `--location`, `--remote`, `--boards`, `--days`,
+  `--results` and `--descriptions`.
+- `read-replies` and `interview-debrief` print `CONNECTOR UNAVAILABLE: <name>`.
+- Vault frontmatter: `tipo` is `type`, `azienda` `company`, `ruolo` `role`,
+  `data` `date`, `esito` `outcome`, `stato` `status`, `visibilita` `visibility`,
+  `linguaggio` `language`, `livello` `level`, `sincronizzato` `synced`,
+  `tag_cv` `cv_tag`, `dal`/`al` `from`/`to`; values such as `annuncio` are `ad`,
+  and the outcomes are `to apply`, `sent`, `interview`, `offer`, `rejected`,
+  `not applied`, `no reply` (`brain.example/` has every template). The checks
+  still read `sincronizzato:` when `synced:` is missing; the skills write the
+  new names.
+
 ## Content Setup
 
 Copy the example file and replace the placeholder values with your CV data:

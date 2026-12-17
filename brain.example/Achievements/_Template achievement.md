@@ -1,7 +1,7 @@
 ---
-tipo: achievement
+type: achievement
 tag: achievement
-esperienza:
+experience:
 skills: []
 ---
 

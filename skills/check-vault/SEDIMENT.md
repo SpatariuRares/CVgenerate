@@ -43,7 +43,7 @@ not, and the first column of those tables stays verbatim.
 
 An ad note moves to `brain/Ads/Archive/` when its row in `Ads/_Index.md` says
 rejected, not applied (the human's choice), or sent more than a month ago with
-no answer. A `da candidare` row stays: whether it is still alive is the human's
+no answer. A `to apply` row stays: whether it is still alive is the human's
 call. Move with `git mv`, then rewrite `[[Ads/X]]` to `[[Ads/Archive/X|X]]`
 across the whole Obsidian vault, not only `brain/`.
 

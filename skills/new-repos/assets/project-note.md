@@ -1,11 +1,11 @@
 ---
-tipo: progetto
-tag: progetto
+type: project
+tag: project
 repo: <github-user>/<name>
-visibilita: <public|private>
-linguaggio: <main language>
-stato: verificato
-sincronizzato: <YYYY-MM-DD>
+visibility: <public|private>
+language: <main language>
+status: verified
+synced: <YYYY-MM-DD>
 ---
 
 # <name> — <what it is, in a few words>

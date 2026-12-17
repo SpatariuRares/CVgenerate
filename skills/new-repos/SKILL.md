@@ -33,7 +33,7 @@ prompt, or ask for it.
 | fork with no own commits, archived, or a course/tutorial copy | list it in the checkpoint as `skip`, do not analyze |
 | fork with own commits | analyze; the note states the upstream boundary |
 | one-commit spike or empty | list as `skip`, the human may override |
-| subfolder of a repo that already has a note | propose `percorso:` on a new note, never merge into the old one |
+| subfolder of a repo that already has a note | propose `path:` on a new note, never merge into the old one |
 
 ## Execution Steps
 
@@ -41,7 +41,7 @@ prompt, or ask for it.
 2. **Inventory**: `gh repo list <github-user> --limit 200 --json name,visibility,primaryLanguage,pushedAt,createdAt,isFork,isArchived,description`. Candidates = repos no note points to, newest `pushedAt` first. If the human gave a date, keep only repos pushed after it.
 3. **CHECKPOINT**: show a table (name, language, visibility, last push, description, proposal `analyze`/`skip` per the gates). Stop and wait for the human's pick.
 4. **Fan out**: one `general-purpose` agent per picked repo (`repo-explorer` only greps keywords), all in one message, with the brief in `assets/brief-agente.md`. Use `<WORKDIR>` = session scratchpad.
-5. **Write**, centrally, one note per repo from `assets/nota-progetto.md`, `sincronizzato:` = today. Numbers go to `Metrics.md` first with source and date. A dependency with an import site whose `Skills/` note exists gets a wikilink under `## Evidence`; a skill with no note goes to the report, not a new note. Open questions go to `Open questions.md`.
+5. **Write**, centrally, one note per repo from `assets/project-note.md`, `synced:` = today. Numbers go to `Metrics.md` first with source and date. A dependency with an import site whose `Skills/` note exists gets a wikilink under `## Evidence`; a skill with no note goes to the report, not a new note. Open questions go to `Open questions.md`.
 6. **Check**: `cvgen check_evidence.py`; fix only what this run broke. Remove the clones from `<WORKDIR>`.
 
 ## Output Contract
@@ -57,5 +57,5 @@ Final message in the human's language, short:
 ## References
 
 - `assets/brief-agente.md`: the brief for each per-repo agent.
-- `assets/nota-progetto.md`: the note template.
+- `assets/project-note.md`: the note template.
 - `${CLAUDE_PLUGIN_ROOT}/skills/sync-projects/SKILL.md`: the sibling that refreshes existing notes.

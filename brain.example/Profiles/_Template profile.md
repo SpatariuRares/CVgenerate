@@ -1,7 +1,7 @@
 ---
-tipo: profilo
-tag: profilo
-tag_cv:
+type: profile
+tag: profile
+cv_tag:
 ---
 
 # Profile: {{Name}}

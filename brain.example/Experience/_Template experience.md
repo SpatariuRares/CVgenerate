@@ -1,10 +1,10 @@
 ---
-tipo: esperienza
-tag: esperienza
-azienda:
-ruolo:
-dal:
-al:
+type: experience
+tag: experience
+company:
+role:
+from:
+to:
 ---
 
 # {{Company}} — {{Role}}

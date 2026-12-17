@@ -1,5 +1,5 @@
 ---
-tipo: indice
+type: index
 ---
 
 # Second brain — CV

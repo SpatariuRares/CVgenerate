@@ -1,6 +1,6 @@
 ---
-tipo: riferimento
-tag: metriche
+type: reference
+tag: metrics
 ---
 
 # Metrics

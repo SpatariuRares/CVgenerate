@@ -40,7 +40,7 @@ gh repo list <github-user> --limit 200 \
 ```
 
 Private repos count as evidence - they just cannot be linked, and the note says
-so with `visibilita: privato`. Forks and tutorial follow-alongs do not count.
+so with `visibility: private`. Forks and tutorial follow-alongs do not count.
 
 For anything deeper than the description, get the code. Shallow-clone into a
 scratch directory, never into this repo:
@@ -117,10 +117,10 @@ per fact, links only to parent and proof.
   and no `Projects/` note still fails.
 - **New evidence with no note**: if a repo turns out to be an evidence the vault
   does not have, create `brain/Projects/<name>.md` from
-  `Projects/_Template project.md` (frontmatter `repo:`, `visibilita:`,
-  `linguaggio:`, `stato:`, `sincronizzato:`), and add a `## Formulations`
+  `Projects/_Template project.md` (frontmatter `repo:`, `visibility:`,
+  `language:`, `status:`, `synced:`), and add a `## Formulations`
   section only if a bullet is wanted - labelled with the profile it serves.
-- **`sincronizzato:`** is today's date, and it is a claim: set it only for what
+- **`synced:`** is today's date, and it is a claim: set it only for what
   was really re-read.
 - **A number found in a repo** (downloads, stars, installs) goes in
   `brain/Metrics.md` with its source and date first. Golden rule 1, and

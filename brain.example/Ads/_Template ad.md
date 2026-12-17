@@ -1,10 +1,10 @@
 ---
-tipo: annuncio
-tag: annuncio
-azienda:
-ruolo:
-data:
-esito:
+type: ad
+tag: ad
+company:
+role:
+date:
+outcome:
 ---
 
 # {{Company}} — {{Role}}

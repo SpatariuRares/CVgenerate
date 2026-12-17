@@ -1,6 +1,6 @@
 ---
-tipo: riferimento
-tag: certificazione
+type: reference
+tag: certification
 ---
 
 # Certifications and education

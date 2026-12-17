@@ -1,7 +1,7 @@
 ---
-tipo: skill
+type: skill
 tag: skill
-livello: (daily / occasional / studied)
+level: (daily / occasional / studied)
 alias: []
 ---
 

@@ -116,7 +116,7 @@ note; the next run picks up from what step 1 found.
    this figure come from?" each time; a figure they cannot place goes under
    `## ❌ Numbers you do not have` and the bullet stays without it.
 5. **Projects** - personal and open-source work, one note each, with its repo.
-   If `gh` is logged in, read the repo to fill *Stack* and set `sincronizzato:`
+   If `gh` is logged in, read the repo to fill *Stack* and set `synced:`
    to today; otherwise leave the date empty, so `sync-projects` syncs it later.
 6. **Skills** - only now, because a skill needs evidence and the evidence is
    the notes above. For each skill the human names, find the achievement or
@@ -124,7 +124,7 @@ note; the next run picks up from what step 1 found.
    rest a row of the registry in `brain/Skills/_Index.md`. A skill with no
    proof is not written in either; say so, and let the human decide whether it
    goes under *declared without evidence* with today's date.
-7. **The base profile recipe** - `brain/Profiles/base.md` with `tag_cv: base`:
+7. **The base profile recipe** - `brain/Profiles/base.md` with `cv_tag: base`:
    who it is for, headline and summary, the three skill slots, the
    achievements in order of relevance, what is left out. Propose it from the
    notes, and write it once the human agrees.

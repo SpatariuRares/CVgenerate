@@ -28,7 +28,7 @@ different job and the only one worth automating.
 | Every row has an outcome from the legend | a row without one is a candidacy whose state is lost |
 | Every candidacy tag has `profiles/<TAG>/content.json`, a mirror per extra language it was built in, and `output/<TAG>/` with two PDFs per language | the folder is what gets attached, and an incomplete folder is an accident waiting to be sent |
 | Every folder in `output/` is a candidacy tag or a fixed profile | `base` and any other profile you keep are not candidacies |
-| A row with outcome `non candidato` has no tag and no PDFs | it is the one outcome that exists without an artefact |
+| A row with outcome `not applied` has no tag and no PDFs | it is the one outcome that exists without an artefact |
 | The PDFs match their JSON pair | PDFs are deterministic: same content, byte-identical output. A rebuild that dirties `git status` means the committed PDF is not what the JSON says |
 
 ## Inventory
@@ -64,7 +64,7 @@ for f in brain/Ads/*.md brain/Ads/Archive/*.md; do [ -f "$f" ] || continue
 Then read the outcome column by eye against the legend. If `output/` is under
 version control, `git log --oneline -- output/<TAG>/` gives the date a
 candidacy's PDFs were really committed - the only hard evidence of what was sent
-and when. The `data:` in a note is when the ad was read.
+and when. The `date:` in a note is when the ad was read.
 
 To check a tag's PDFs still match its JSON, rebuild it and look at git:
 
@@ -92,7 +92,7 @@ contains a CV that says something the vault no longer says.
 1. **Run the inventory.** Collect everything before resolving anything: one
    misspelled tag usually shows up as three findings.
 2. **Read the index's outcome column** against its legend, and note which rows
-   are still `da candidare` - as a fact about the record, not as a prompt to do
+   are still `to apply` - as a fact about the record, not as a prompt to do
    something about it.
 3. **CHECKPOINT - present the reconciliation**: what the index says, what the
    disk says, and the one-line resolution for each disagreement. Mark explicitly
@@ -116,13 +116,13 @@ note with two rows. Record each one under a `## Known exceptions` heading in
 
 ## Failure modes to avoid
 
-- Inventing an outcome. `nessuna risposta` is a decision, and silence is not
+- Inventing an outcome. `no reply` is a decision, and silence is not
   evidence of it.
 - Turning this into a follow-up list. The index refuses to be a CRM, and that
   is a choice, not an omission.
 - Deleting anything under `output/` to make the inventory tidy. Those PDFs are
   the history of what was sent where.
-- Reading a note's `data:` as the date a candidacy was sent. It is the date the
+- Reading a note's `date:` as the date a candidacy was sent. It is the date the
   ad was read; git knows the other one.
 - Rebuilding a tag to fix a drift and not re-running `check_keywords.py` on a
   tailored CV.

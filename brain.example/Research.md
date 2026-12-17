@@ -1,6 +1,6 @@
 ---
-tipo: riferimento
-tag: ricerca
+type: reference
+tag: research
 ---
 
 # Research criteria

@@ -46,7 +46,7 @@ Glassdoor MCP server is configured, one call to it replaces that fetch.
 | Model | the company's site: services vs product pages | consultancy, outsourcing and staff augmentation say so on the services page |
 | Reputation score | WebSearch `"<company>" reviews glassdoor`, then `indeed` | Glassdoor usually returns 403 to WebFetch; Indeed sometimes opens |
 | Recurring themes | the reviews that can actually be opened | two independent recent reviews make a theme; one is an anecdote |
-| Reposting | the note's `**Posted:**` line first (the header's `data:` is the day the ad was pasted, not posted). Then one WebSearch for the same title | aggregators rarely show dates. If none is found, the row is `not verified` and the question asks the human for the date the job board shows them |
+| Reposting | the note's `**Posted:**` line first (the header's `date:` is the day the ad was pasted, not posted). Then one WebSearch for the same title | aggregators rarely show dates. If none is found, the row is `not verified` and the question asks the human for the date the job board shows them |
 
 Go down the list **until the row is filled**. A source whose row is already
 filled is skipped, and the fetch goes to a row still empty.
@@ -114,7 +114,7 @@ The whole section fits in about twenty lines. If the note already has a
 `## Company` section from an earlier run, replace it and keep the old date in
 one line at the bottom: a company that changes is itself a finding.
 
-If the candidacy is already `inviata` or further, the section serves the
+If the candidacy is already `sent` or further, the section serves the
 interview: write it the same way, change nothing in `_Index.md`, and a 🔴 is
 reported, not a stop.
 
@@ -129,7 +129,7 @@ reported, not a stop.
    - 🟢 or 🟡: return to `cv-from-ad` at step 3. The questions stay in the
      note for the interview prep.
    - 🔴: **stop and ask.** If the human drops it, the `_Index.md` row gets
-     `non candidato` and the reason. If the human goes ahead, the row says
+     `not applied` and the reason. If the human goes ahead, the row says
      *"applied against the advice"*, and the candidacy continues.
 
 ## Failure modes to avoid

@@ -1,8 +1,8 @@
 ---
-tipo: progetto
-tag: progetto
+type: project
+tag: project
 repo:
-sincronizzato:
+synced:
 ---
 
 # {{Project}}
@@ -29,6 +29,6 @@ Through [[Metrics]] only.
 
 ---
 
-`sincronizzato:` in the frontmatter is the date this note was last checked
+`synced:` in the frontmatter is the date this note was last checked
 against the actual repository. If it is older than about three months, resync
 before trusting it: the note is a cache, the code is the truth.

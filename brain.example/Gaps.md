@@ -1,6 +1,6 @@
 ---
-tipo: riferimento
-tag: lacuna
+type: reference
+tag: gap
 ---
 
 # Gaps

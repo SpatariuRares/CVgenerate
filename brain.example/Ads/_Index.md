@@ -1,6 +1,6 @@
 ---
-tipo: indice
-tag: annuncio
+type: index
+tag: ad
 ---
 
 # Application index
@@ -20,13 +20,13 @@ by telling it — nothing is chased here, this is not a CRM.
 
 | Company | Role | Date | Starting profile | Tag | Outcome |
 |---|---|---|---|---|---|
-| [[Ads/...]] | | | [[Profiles/...]] | `TAG` | da candidare |
+| [[Ads/...]] | | | [[Profiles/...]] | `TAG` | to apply |
 
 ## Outcome legend
 
-`da candidare` · `inviata` · `colloquio` · `offerta` · `rifiutata` · `non candidato` · `nessuna risposta`
+`to apply` · `sent` · `interview` · `offer` · `rejected` · `not applied` · `no reply`
 
-`nessuna risposta` is a decision you make, not something silence proves. A note
+`no reply` is a decision you make, not something silence proves. A note
 whose row is closed (rejected, not applied, or sent over a month ago with no
 answer) can move to `Ads/Archive/`; its row stays here, linking
 `Ads/Archive/<company>` (as a wikilink with the bare name as its label).
