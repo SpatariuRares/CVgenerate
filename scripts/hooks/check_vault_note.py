@@ -4,7 +4,7 @@
 its Italian mirror. Nothing covered the side the generated files are made from.
 `check_evidence.py` (golden rules 2 and 3 - every skill has an evidence, every
 wikilink resolves) ran only from `scripts/build.sh`'s neighbours, the
-`controlla-vault` skill, or by hand, which in practice means: after the PDF had
+`check-vault` skill, or by hand, which in practice means: after the PDF had
 already been built, and sometimes after it had been attached.
 
 The mistakes it catches are the ones the vault makes when it is edited quickly:
@@ -29,7 +29,7 @@ Golden rule 7 (a note shows its current state and links only parent and proof)
 is checked on any vault note, not only the evidence graph, and only ever as a
 reminder: `check_evidence.sediment` names what the edited note carries - a
 repeated link, a link to an ad, a dated section - and the call goes through.
-Rewriting a note is a decision for the `controlla-vault` skill, not for a hook.
+Rewriting a note is a decision for the `check-vault` skill, not for a hook.
 
 Fails open, like its neighbour: anything unexpected here exits 0.
 """
@@ -93,7 +93,7 @@ def main() -> int:
     if not mine:
         notes.append(
             f"[VAULT] {edited.relative_to(root)} is fine. The vault has {len(problems)} "
-            "pre-existing problem(s) elsewhere - run the `controlla-vault` skill when you "
+            "pre-existing problem(s) elsewhere - run the `check-vault` skill when you "
             "want them:\n" + "\n".join(line(p) for p in problems),
         )
         return tell_claude(notes)

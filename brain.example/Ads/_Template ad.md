@@ -37,7 +37,7 @@ the exact keywords matter more than the meaning)
 1.
 
 Criteria and thresholds live in [[Research]], section "Company red flags".
-Written by the `indagine-azienda` skill.
+Written by the `company-check` skill.
 
 ## Extracted keywords
 

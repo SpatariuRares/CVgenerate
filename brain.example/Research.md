@@ -9,7 +9,7 @@ What you are looking for and what you discard. Written down so every ad is not
 judged from scratch, and so "do we actually want this?" is asked **before** the
 full analysis, not after it.
 
-`cv-da-annuncio` reads it at step 1: an ad that hits a line of this note is
+`cv-from-ad` reads it at step 1: an ad that hits a line of this note is
 closed without writing the keyword table. The verdict is advice; dropping an
 application is always your decision.
 
@@ -32,7 +32,7 @@ Which roles, which seniority labels matter (or do not), and why.
 
 The filters above look at the **ad**. This section looks at the **company**.
 Two signals: **body rental / a hidden end client**, and **reputation as an
-employer**. The check is run by the `indagine-azienda` skill right after the ad
+employer**. The check is run by the `company-check` skill right after the ad
 is pasted and before the keyword table; the result goes into the `## Company`
 section of the ad's note.
 

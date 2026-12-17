@@ -167,23 +167,23 @@ tracked template. Open `brain/Home.md` first — it explains the structure and t
 rules the whole thing rests on (never invent a metric; every declared skill has
 evidence; before declaring a gap, look at the code).
 
-The agent half is `skills/cv-da-annuncio/`, a skill of the `cvgenerate` plugin (or
+The agent half is `skills/cv-from-ad/`, a skill of the `cvgenerate` plugin (or
 any agent that reads `SKILL.md` files). Paste a job ad and it:
 
 1. stores the ad verbatim in `brain/Ads/<company>.md`, checks it against your
    criteria in `brain/Research.md` and has the company checked for body rental
-   and a bad reputation (`indagine-azienda`);
+   and a bad reputation (`company-check`);
 2. extracts the keyword table, running every acronym through the alias table in
    `Skills/_Index.md`;
 3. checks each apparent gap **against your actual repositories** before
-   believing it (`evidenze-da-repo`);
+   believing it (`repo-evidence`);
 4. stops at a checkpoint with the keywords, the chosen achievements and the
    source row for every number, before writing a line of JSON;
 5. writes `profiles/<TAG>/content.json` and its mirrors together, builds the
    PDFs with `scripts/build.sh`, and cuts content if the layout overflows;
 6. verifies the result with `scripts/check_keywords.py`, which extracts the text
    of the ATS PDFs and reports which claimed keywords a parser actually finds,
-   and hands the finished application to `consegna`, the gate before anything
+   and hands the finished application to `final-check`, the gate before anything
    is attached to a form.
 
 Around it:
@@ -191,19 +191,19 @@ Around it:
 | Skill / agent | What it does |
 |---|---|
 | `initialize-generator` | first-run setup of a fresh clone, interview into the vault included |
-| `cerca-annunci` | searches LinkedIn and Indeed (JobSpy) and shortlists against `brain/Research.md` |
-| `indagine-azienda` | checks the company behind an ad; criteria in `brain/Research.md` |
-| `evidenze-da-repo` | verifies a skill against the real repositories before it is called a gap |
-| `aggiorna-progetti` | refreshes every `brain/Projects/` note against its repository |
-| `controlla-vault` | audits the vault and the CVs against the golden rules |
-| `lettera-motivazionale` | writes the cover letter or form answers into `output/<TAG>/` |
-| `consegna` | one ordered pass of every check, a rebuild, a review, a single verdict |
-| `compila-form` | fills an application form in Chrome, stops before the submit |
-| `leggi-risposte` | reads the companies' replies in Gmail and proposes each outcome |
-| `debrief-colloquio` | asks how an interview or test went and writes it into the ad's note |
-| `stato-candidature` | reconciles `brain/Ads/_Index.md` with what is on disk |
-| `revisore-candidatura` (agent) | reviews a finished application as the reader will |
-| `esploratore-repo` (agent) | greps one repository for keywords, returns findings only |
+| `find-job-ads` | searches LinkedIn and Indeed (JobSpy) and shortlists against `brain/Research.md` |
+| `company-check` | checks the company behind an ad; criteria in `brain/Research.md` |
+| `repo-evidence` | verifies a skill against the real repositories before it is called a gap |
+| `sync-projects` | refreshes every `brain/Projects/` note against its repository |
+| `check-vault` | audits the vault and the CVs against the golden rules |
+| `cover-letter` | writes the cover letter or form answers into `output/<TAG>/` |
+| `final-check` | one ordered pass of every check, a rebuild, a review, a single verdict |
+| `fill-form` | fills an application form in Chrome, stops before the submit |
+| `read-replies` | reads the companies' replies in Gmail and proposes each outcome |
+| `interview-debrief` | asks how an interview or test went and writes it into the ad's note |
+| `application-status` | reconciles `brain/Ads/_Index.md` with what is on disk |
+| `application-reviewer` (agent) | reviews a finished application as the reader will |
+| `repo-explorer` (agent) | greps one repository for keywords, returns findings only |
 
 Some skills expect a GitHub user to look at: they say `<github-user>`, replace
 it with yours.
@@ -263,12 +263,12 @@ The words used here (profile, mirror, layout, variant, fit) are defined in
 - `scripts/check_numbers.py`: every figure in a CV is in the vault's metrics table.
 - `scripts/check_evidence.py`: every declared skill has an evidence in the vault.
 - `brain.example/`: template vault (copy to `brain/`, which is gitignored).
-- `scripts/aggiorna-progetti.sh`: unattended monthly run of `aggiorna-progetti`
+- `scripts/sync-projects.sh`: unattended monthly run of `sync-projects`
   (`GITHUB_USER` required; you schedule it with cron or launchd).
 - `scripts/hooks/`: the two Claude Code hooks, and `run.sh`, which picks the interpreter.
 - `.claude-plugin/`: the plugin manifest and the one-plugin marketplace.
 - `bin/cvgen`: the skills' entry point; on the Bash PATH while the plugin is enabled.
-- `skills/`: the agent skills; `cv-da-annuncio` drives the whole workflow.
+- `skills/`: the agent skills; `cv-from-ad` drives the whole workflow.
 - `agents/`: the two read-only agents.
 - `hooks/hooks.json`: the hooks, run against the folder Claude is in.
 - `.claude/settings.json`: the `.env` deny rules, for a clone.

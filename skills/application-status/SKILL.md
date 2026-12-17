@@ -1,5 +1,5 @@
 ---
-name: stato-candidature
+name: application-status
 description: Reconcile brain/Ads/_Index.md against what is actually on disk and in git - a row per candidacy, a tag per folder, the expected PDFs per tag, no orphans - and report where they disagree. Use when asked "stato delle candidature", "cos'e' rimasto in sospeso", "quale PDF e' andato a chi", "riconcilia l'indice", "che candidature ho aperte", "what did I send where", and after a run of candidacies.
 ---
 
@@ -10,7 +10,7 @@ description: Reconcile brain/Ads/_Index.md against what is actually on disk and 
 from now nobody will know which PDF went to whom. Nothing else checks that table
 against the files it describes.
 
-This skill does that one thing. `controlla-vault` names it as the hole it does
+This skill does that one thing. `check-vault` names it as the hole it does
 not cover - whether `brain/Ads/_Index.md` has a row per candidacy with an
 outcome - and leaves it to the eye.
 
@@ -82,7 +82,7 @@ contains a CV that says something the vault no longer says.
 |---|---|
 | A folder in `output/` nothing links | it is either a candidacy that never got a row - add the row with its real outcome - or an abandoned one. Say which, and let the human decide before deleting anything in `output/`: those files are the record of what was sent |
 | A row with no content JSON | the row is ahead of the work, or the tag is misspelled. A misspelling is the likelier one and the cheaper to fix |
-| A folder short of PDFs | rebuild with `cvgen build <TAG>`. If it will not build, that is a `cv-da-annuncio` problem, not a bookkeeping one |
+| A folder short of PDFs | rebuild with `cvgen build <TAG>`. If it will not build, that is a `cv-from-ad` problem, not a bookkeeping one |
 | An ad note no row links | add the row. If the note was meant to be deleted, delete the note *and* the row - a dead wikilink fails `check_evidence.py` |
 | A row whose outcome is not in the legend | ask. An outcome is never inferred, not from a date and not from silence |
 | PDFs that drifted from the JSON | rebuild, and re-run `check_keywords.py` for a tailored CV. Never hand-patch a PDF |
@@ -103,8 +103,8 @@ contains a CV that says something the vault no longer says.
 5. **Re-run the inventory** and report what is left.
 6. **Hand over:** the state of the record, what disagreed and was fixed, what is
    waiting on an answer. If a pair turned out to be out of shape or a figure
-   untraceable, that is `controlla-vault`; if a project note is stale, that is
-   `evidenze-da-repo`.
+   untraceable, that is `check-vault`; if a project note is stale, that is
+   `repo-evidence`.
 
 ## Known exceptions
 

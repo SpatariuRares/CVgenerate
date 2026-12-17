@@ -13,7 +13,7 @@
   `docs/adr/` records decisions not to re-litigate.
 - `scripts/` holds the build wrapper, the four checks (`check_shape.py`,
   `check_keywords.py`, `check_numbers.py`, `check_evidence.py`) and
-  `cerca_annunci.py`, the job-board search behind the `cerca-annunci` skill.
+  `find_job_ads.py`, the job-board search behind the `find-job-ads` skill.
 - `scripts/hooks/` holds the two Claude Code hooks registered in
   `hooks/hooks.json`, plus `run.sh`, which picks the interpreter. They use
   the standard library only and are designed to fail open: anything unexpected
@@ -45,7 +45,7 @@
 - `python3 -m venv .venv` creates a local virtual environment. Python 3.10+ is required.
 - `source .venv/bin/activate` activates it (macOS/Linux); `.venv\Scripts\activate` on Windows.
 - `pip install -r requirements.txt` installs `fpdf2`, `Pillow`, `pypdf`, `pytest` and
-  `python-jobspy` (job-board search for `scripts/cerca_annunci.py`; it pulls in pandas,
+  `python-jobspy` (job-board search for `scripts/find_job_ads.py`; it pulls in pandas,
   and nothing on the build path imports it).
 - `scripts/build.sh [TAG]` builds every variant for a profile and **exits
   non-zero if a mirror is missing or drifted, or content was clipped**.
@@ -91,7 +91,7 @@ Beyond the tests, four checks guard the content. Two are run by every build
   before adding a bullet, not only after one overflows.
 
 Two enforce the golden rules of `brain/Home.md` and are run by the
-`controlla-vault` skill, or by hand:
+`check-vault` skill, or by hand:
 
 ```bash
 python scripts/check_numbers.py      # rule 1: every figure is in brain/Metrics.md

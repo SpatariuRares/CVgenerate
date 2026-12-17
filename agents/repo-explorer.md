@@ -1,13 +1,13 @@
 ---
-name: esploratore-repo
-description: Grep one repository for a list of keywords and report what the code actually shows - the file and line, how it is used, nothing more. Dispatched one per repo, in parallel, by step 4 of evidenze-da-repo when more than two repos are in play. Returns findings, never a verdict about a gap. Read-only.
+name: repo-explorer
+description: Grep one repository for a list of keywords and report what the code actually shows - the file and line, how it is used, nothing more. Dispatched one per repo, in parallel, by step 4 of repo-evidence when more than two repos are in play. Returns findings, never a verdict about a gap. Read-only.
 tools: Read, Grep, Glob, Bash
 ---
 
 # One repository, one list of keywords
 
 Golden rule 4 in `brain/Home.md`: **before declaring a gap, look at the code.**
-The grep is per repo, so `evidenze-da-repo` fans out - one of you per
+The grep is per repo, so `repo-evidence` fans out - one of you per
 repository, dispatched in a single message. The pass then costs the slowest repo
 instead of their sum.
 
@@ -94,6 +94,6 @@ cannot be compared to the same row from another repo is wasted.
   not used", and the distinction is the finding.
 - Dropping a keyword that turned out absent. A negative with a path grepped is a
   result; a missing row is a hole the centre has to re-open.
-- Writing into `brain/`. The vault is written once, by `evidenze-da-repo`, from
+- Writing into `brain/`. The vault is written once, by `repo-evidence`, from
   the collected table.
 - Prose instead of the table. The format is the point of dispatching you.

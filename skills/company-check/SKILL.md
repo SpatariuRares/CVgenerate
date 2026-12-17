@@ -1,6 +1,6 @@
 ---
-name: indagine-azienda
-description: Check the company behind a job ad for two red flags - body rental / a hidden end client, and a bad reputation among employees - and write the finding into the ad's note. Use at step 2 of cv-da-annuncio, right after the ad text is pasted and before the keyword table, and on its own when asked "indaga l'azienda", "che azienda è?", "ci sono red flag?", "è un body rental?", "com'è lavorarci?", "recensioni", "glassdoor", "check the company", or before an interview with a company already in brain/Ads/_Index.md.
+name: company-check
+description: Check the company behind a job ad for two red flags - body rental / a hidden end client, and a bad reputation among employees - and write the finding into the ad's note. Use at step 2 of cv-from-ad, right after the ad text is pasted and before the keyword table, and on its own when asked "indaga l'azienda", "che azienda è?", "ci sono red flag?", "è un body rental?", "com'è lavorarci?", "recensioni", "glassdoor", "check the company", or before an interview with a company already in brain/Ads/_Index.md.
 ---
 
 # Investigating the company
@@ -23,7 +23,7 @@ human answers. It does not close it.
 In: body rental / hidden end client, and reputation as an employer.
 
 Out, because something else owns it: salary, location, contract type and
-seniority checks (`brain/Research.md`, read at step 1 of `cv-da-annuncio`),
+seniority checks (`brain/Research.md`, read at step 1 of `cv-from-ad`),
 finances, and scam detection. A finding outside scope that is striking - a
 layoff in the news, a lawsuit - gets one line under the questions. It does not
 change the verdict.
@@ -121,12 +121,12 @@ reported, not a stop.
 ## Procedure
 
 1. **The ad text must already be in the note.** If it is not, step 1 of
-   `cv-da-annuncio` comes first: the body rental signals are in that text.
+   `cv-from-ad` comes first: the body rental signals are in that text.
 2. **Read the criteria** in `brain/Research.md`.
 3. **Look**, in the order above, within the budget.
 4. **Write the section** into the ad's note.
 5. **Report the verdict in chat** in two lines, with the questions.
-   - 🟢 or 🟡: return to `cv-da-annuncio` at step 3. The questions stay in the
+   - 🟢 or 🟡: return to `cv-from-ad` at step 3. The questions stay in the
      note for the interview prep.
    - 🔴: **stop and ask.** If the human drops it, the `_Index.md` row gets
      `non candidato` and the reason. If the human goes ahead, the row says

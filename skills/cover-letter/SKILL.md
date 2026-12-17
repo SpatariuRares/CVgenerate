@@ -1,5 +1,5 @@
 ---
-name: lettera-motivazionale
+name: cover-letter
 description: Write the prose that goes with a CV - cover letter, "why us?" field, form answers - from the brain/ vault, in the CV's languages, into output/<TAG>/. Use when a form has a letter or a free-text field and when asked "scrivi la lettera", "lettera motivazionale", "lettera di presentazione", "perche questa azienda", "rispondi al form", "cover letter", "why us", "testo da incollare".
 ---
 

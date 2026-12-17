@@ -1,6 +1,6 @@
 ---
-name: evidenze-da-repo
-description: Verify against the actual repositories what this person can do, before declaring a gap or trusting a stale project note - then write the finding into brain/. Use when a keyword looks missing ("non ce l'ho", "è una lacuna?", "verifica sui repo", "cosa so fare davvero", "check the repos", "is this really a gap"), when a Projects/ note's sincronizzato: date is old, when step 4 of cv-da-annuncio needs a verdict, and when looking for evidence of a skill the CV declares without proof.
+name: repo-evidence
+description: Verify against the actual repositories what this person can do, before declaring a gap or trusting a stale project note - then write the finding into brain/. Use when a keyword looks missing ("non ce l'ho", "è una lacuna?", "verifica sui repo", "cosa so fare davvero", "check the repos", "is this really a gap"), when a Projects/ note's sincronizzato: date is old, when step 4 of cv-from-ad needs a verdict, and when looking for evidence of a skill the CV declares without proof.
 ---
 
 # Evidence from the repositories
@@ -14,7 +14,7 @@ never written down, and an automated CV review will report it as missing every
 single time until the vault says otherwise.
 
 **This skill only feeds the vault.** It never touches `profiles/` or `output/` -
-writing the CV is `cv-da-annuncio`'s job.
+writing the CV is `cv-from-ad`'s job.
 
 ## What to read before starting
 
@@ -73,7 +73,7 @@ and grep them in parallel**: one read-only subagent per repo, dispatched in a
 single message, each returning the same small table. The pass then costs the
 slowest repo instead of their sum.
 
-Dispatch the **`esploratore-repo`** agent, which carries the contract: the
+Dispatch the **`repo-explorer`** agent, which carries the contract: the
 shallow clone into the scratchpad, the dependency-not-the-word rule, the
 `declared, not used` / `used once` / `fork` distinctions, and the one table
 every agent returns. It is read-only by definition. Give it only this, so its
@@ -143,7 +143,7 @@ per fact, links only to parent and proof.
 6. **Write back** as above. One edit per fact, and the fact goes where it lives.
 7. **Hand over:** what turned out to be present and unwritten, what is a real
    gap, what questions were raised, and whether `Gaps.md` shrank. If this ran
-   inside a candidacy, return to `cv-da-annuncio` at step 5.
+   inside a candidacy, return to `cv-from-ad` at step 5.
 
 ## Failure modes to avoid
 
@@ -158,4 +158,4 @@ per fact, links only to parent and proof.
 - Deleting a gap from `Gaps.md` because it is embarrassing rather than because it
   was verified closed.
 - Editing `profiles/` from here. The vault first; the CV pass is
-  `cv-da-annuncio`'s, and the two files always move together.
+  `cv-from-ad`'s, and the two files always move together.

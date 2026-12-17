@@ -163,12 +163,12 @@ def _fake_claude(tmp_path: Path) -> dict:
         write(bin_dir / quiet, "#!/bin/sh\nexit 0\n").chmod(0o755)
     clean = {k: v for k, v in os.environ.items() if not k.startswith("CVGENERATE_")}
     return {**clean, "PATH": f"{bin_dir}:{os.environ['PATH']}", "GITHUB_USER": "ada",
-            "AGGIORNA_PROGETTI_LOGS": str(tmp_path / "logs")}
+            "SYNC_PROJECTS_LOGS": str(tmp_path / "logs")}
 
 
 def test_the_monthly_job_from_a_clone_loads_the_clone_as_the_plugin(tmp_path):
     env = _fake_claude(tmp_path)
-    subprocess.run([str(CODE / "scripts" / "aggiorna-progetti.sh")], env=env, check=False,
+    subprocess.run([str(CODE / "scripts" / "sync-projects.sh")], env=env, check=False,
                    capture_output=True, text=True)
     log = (tmp_path / "claude.log").read_text().splitlines()
     assert log[0] == str(CODE)
@@ -179,7 +179,7 @@ def test_the_monthly_job_for_a_career_folder_runs_there(tmp_path):
     env = _fake_claude(tmp_path)
     home = tmp_path / "career"
     home.mkdir()
-    subprocess.run([str(CODE / "scripts" / "aggiorna-progetti.sh")],
+    subprocess.run([str(CODE / "scripts" / "sync-projects.sh")],
                    env={**env, "CVGENERATE_HOME": str(home)}, check=False,
                    capture_output=True, text=True)
     log = (tmp_path / "claude.log").read_text().splitlines()
@@ -225,7 +225,7 @@ def test_cvgen_refuses_a_career_folder_that_does_not_exist(tmp_path):
 def test_the_monthly_job_hands_claude_an_absolute_career_folder(tmp_path):
     env = _fake_claude(tmp_path)
     (tmp_path / "career").mkdir()
-    subprocess.run([str(CODE / "scripts" / "aggiorna-progetti.sh")], cwd=tmp_path,
+    subprocess.run([str(CODE / "scripts" / "sync-projects.sh")], cwd=tmp_path,
                    env={**env, "CVGENERATE_HOME": "career"}, check=False,
                    capture_output=True, text=True)
     log = (tmp_path / "claude.log").read_text().splitlines()

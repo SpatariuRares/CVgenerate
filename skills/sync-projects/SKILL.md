@@ -1,13 +1,13 @@
 ---
-name: aggiorna-progetti
-description: Monthly refresh of every brain/Projects/ note against its GitHub repo - clone, read what changed since `sincronizzato:`, rewrite the facts that moved (stato, stack, dimensions), and list repos that have no note. Runs unattended once a month via scripts/aggiorna-progetti.sh; use it by hand when asked "aggiorna i progetti", "sync progetti", "cosa è cambiato nei repo", "refresh the project notes".
+name: sync-projects
+description: Monthly refresh of every brain/Projects/ note against its GitHub repo - clone, read what changed since `sincronizzato:`, rewrite the facts that moved (stato, stack, dimensions), and list repos that have no note. Runs unattended once a month via scripts/sync-projects.sh; use it by hand when asked "aggiorna i progetti", "sync progetti", "cosa è cambiato nei repo", "refresh the project notes".
 ---
 
 # Monthly refresh of the project notes
 
 The `Projects/` notes go stale because nobody re-reads the repos between
 candidacies. This skill re-reads them once a month, unattended, and writes back
-only facts. It is `evidenze-da-repo` without a keyword list: the question is
+only facts. It is `repo-evidence` without a keyword list: the question is
 not "is X there" but "what changed since the note was written".
 
 **Nobody is watching the run.** There is no checkpoint to stop at, so every
@@ -21,7 +21,7 @@ prompt that launched the run, or ask for it when run by hand.
 
 Read before starting, and obey: golden rules 1, 5 and 7 in `brain/Home.md`, and
 the section *Writing back into the vault* of
-`${CLAUDE_PLUGIN_ROOT}/skills/evidenze-da-repo/SKILL.md`. In short:
+`${CLAUDE_PLUGIN_ROOT}/skills/repo-evidence/SKILL.md`. In short:
 
 - a note describes today: rewrite the line that changed, never add a dated
   section or an "update of ..." paragraph;

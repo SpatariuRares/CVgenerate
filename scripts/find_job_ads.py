@@ -11,8 +11,8 @@ marks three things a reader would otherwise check by hand:
 - the title or text says stage / internship / tirocinio, a hard reject in
   `brain/Ricerca.md` that must still be confirmed by reading the ad
 
-    scripts/cerca_annunci.py "AI Engineer" "Frontend Developer" --luogo Milano
-    scripts/cerca_annunci.py "AI Engineer" --remoto --giorni 3 --csv /tmp/ads.csv
+    scripts/find_job_ads.py "AI Engineer" "Frontend Developer" --luogo Milano
+    scripts/find_job_ads.py "AI Engineer" --remoto --giorni 3 --csv /tmp/ads.csv
 
 `--csv` keeps every column JobSpy returns, the full description included, so
 the text of a chosen ad can be read without opening the board.

@@ -14,8 +14,8 @@ Every tailored application has its own tag, and therefore its own
 readable: **if it stops being updated, ten applications from now nobody will
 know which PDF went to whom.**
 
-The row is written by the `cv-da-annuncio` skill on delivery, and
-`stato-candidature` reconciles it with what is on disk. The outcome you update
+The row is written by the `cv-from-ad` skill on delivery, and
+`application-status` reconciles it with what is on disk. The outcome you update
 by telling it — nothing is chased here, this is not a CRM.
 
 | Company | Role | Date | Starting profile | Tag | Outcome |
@@ -48,7 +48,7 @@ One tag per company, not per profile.
 ## Known exceptions
 
 Disagreements between this table and the disk that are correct, each with its
-reason, so `stato-candidature` stops reporting them as news. For example: an
+reason, so `application-status` stops reporting them as news. For example: an
 `output/` folder that holds texts but no PDFs, or an application sent under a
 fixed profile's tag.
 

@@ -1,5 +1,5 @@
 ---
-name: nuovi-repo
+name: new-repos
 description: "Trigger: nuovi repo, repo nuovi, analizza i miei nuovi repository, aggiungi repo al vault, new repos, add my repos to the vault. Find GitHub repos with no brain/Projects/ note, analyze them, write the notes."
 license: Apache-2.0
 metadata:
@@ -9,16 +9,16 @@ metadata:
 ## Activation Contract
 
 Load when the human asks to find their new GitHub repositories and add them to
-the vault, or when the `aggiorna-progetti` report lists `Repos without a note`
+the vault, or when the `sync-projects` report lists `Repos without a note`
 and the human wants notes for them. Refreshing notes that already exist is
-`aggiorna-progetti`'s job, not this one.
+`sync-projects`'s job, not this one.
 
 `<github-user>` below is the account that owns the repos: `GITHUB_USER=` in the
 prompt, or ask for it.
 
 ## Hard Rules
 
-- Obey golden rules 1, 2, 5 and 7 in `brain/Home.md` and the section *Writing back into the vault* of `${CLAUDE_PLUGIN_ROOT}/skills/evidenze-da-repo/SKILL.md`.
+- Obey golden rules 1, 2, 5 and 7 in `brain/Home.md` and the section *Writing back into the vault* of `${CLAUDE_PLUGIN_ROOT}/skills/repo-evidence/SKILL.md`.
 - Write only in `brain/Projects/`, `brain/Metrics.md`, `brain/Open questions.md` and under `## Evidence` of existing `brain/Skills/` notes. Never touch `profiles/` or `output/`.
 - Never write `## Formulations`: CV bullets are the human's call.
 - Create a note only for a repo the human picked at the checkpoint.
@@ -40,7 +40,7 @@ prompt, or ask for it.
 1. **Known repos**: collect `repo:` (or legacy `link:`) from every `brain/Projects/*.md`.
 2. **Inventory**: `gh repo list <github-user> --limit 200 --json name,visibility,primaryLanguage,pushedAt,createdAt,isFork,isArchived,description`. Candidates = repos no note points to, newest `pushedAt` first. If the human gave a date, keep only repos pushed after it.
 3. **CHECKPOINT**: show a table (name, language, visibility, last push, description, proposal `analyze`/`skip` per the gates). Stop and wait for the human's pick.
-4. **Fan out**: one `general-purpose` agent per picked repo (`esploratore-repo` only greps keywords), all in one message, with the brief in `assets/brief-agente.md`. Use `<WORKDIR>` = session scratchpad.
+4. **Fan out**: one `general-purpose` agent per picked repo (`repo-explorer` only greps keywords), all in one message, with the brief in `assets/brief-agente.md`. Use `<WORKDIR>` = session scratchpad.
 5. **Write**, centrally, one note per repo from `assets/nota-progetto.md`, `sincronizzato:` = today. Numbers go to `Metrics.md` first with source and date. A dependency with an import site whose `Skills/` note exists gets a wikilink under `## Evidence`; a skill with no note goes to the report, not a new note. Open questions go to `Open questions.md`.
 6. **Check**: `cvgen check_evidence.py`; fix only what this run broke. Remove the clones from `<WORKDIR>`.
 
@@ -58,4 +58,4 @@ Final message in the human's language, short:
 
 - `assets/brief-agente.md`: the brief for each per-repo agent.
 - `assets/nota-progetto.md`: the note template.
-- `${CLAUDE_PLUGIN_ROOT}/skills/aggiorna-progetti/SKILL.md`: the sibling that refreshes existing notes.
+- `${CLAUDE_PLUGIN_ROOT}/skills/sync-projects/SKILL.md`: the sibling that refreshes existing notes.

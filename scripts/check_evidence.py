@@ -27,10 +27,10 @@ What is checked:
                     not a link), or keeps dated sections instead of its current
                     state. Ads may keep dated sections; Home and the indexes are
                     hubs and are skipped. Reported, never a failure: rewriting a
-                    note is a decision, and the controlla-vault skill makes it
+                    note is a decision, and the check-vault skill makes it
   freshness         Progetti/ notes whose `sincronizzato:` is older than 90 days,
-                    which cv-da-annuncio says not to trust - resync them with
-                    the evidenze-da-repo skill
+                    which cv-from-ad says not to trust - resync them with
+                    the repo-evidence skill
 
     scripts/check_evidence.py [--stale-days N]
 

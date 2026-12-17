@@ -1,5 +1,5 @@
 ---
-name: debrief-colloquio
+name: interview-debrief
 description: Find the steps of a hiring process in Google Calendar (events titled "Interview — <Company>" or "Test — <Company>"), and for each interview or technical test that has happened and has no debrief yet, ask the human how it went - questions asked, where it got hard, next steps - and write it into the ad's note, with gaps and open questions routed to their homes in the vault. With the argument `auto` it only lists the pending debriefs, for a scheduled run. Use when asked "debrief", "com'è andato il colloquio", "ho fatto il colloquio", "ho fatto il test", "segniamo il colloquio", "interview debrief", "I had the interview", whenever the human says a step of a process is done, and when a report lists a pending debrief.
 ---
 
@@ -24,7 +24,7 @@ at once; how it went is asked, and written once answered.
 
 Google Calendar, primary calendar, `list_events` over the last 14 days and the
 next 2. A step is an event whose title starts with **`Interview`** or
-**`Test`** (`leggi-risposte` creates them as `Interview — <Company>` at the
+**`Test`** (`read-replies` creates them as `Interview — <Company>` at the
 interview's time, and `Test — <Company>` on a test's deadline). A test is
 pending debrief once the human says it is done, or once its deadline has
 passed: then the report asks whether it was done. An event named otherwise
@@ -78,8 +78,8 @@ today.
 | The round: date, format, who, how it went, next step | the ad's note, section `## Interviews`, one table row per round (create the section after `## Gaps that surfaced` if missing) |
 | Questions asked | the same section, under the table, grouped by round: they are what the next round and the next similar application prepare from |
 | Salary, range, contract, team, ways of working learned | the ad's note, rewriting the line that says it if one exists |
-| Something they asked that the CV cannot answer | **not straight into `Gaps.md`**: golden rule 4 says the code is checked first. List it for `evidenze-da-repo`, or in `Open questions.md` if only the human can answer it |
-| A CV claim that did not survive the question | `Open questions.md`, naming the claim and the profile it is in: whether to change it is the human's call, made through `cv-da-annuncio` |
+| Something they asked that the CV cannot answer | **not straight into `Gaps.md`**: golden rule 4 says the code is checked first. List it for `repo-evidence`, or in `Open questions.md` if only the human can answer it |
+| A CV claim that did not survive the question | `Open questions.md`, naming the claim and the profile it is in: whether to change it is the human's call, made through `cv-from-ad` |
 | A formulation that worked | proposed for the `## Formulations` of its Achievements or Projects note; written only with a yes |
 | The outcome | the `_Index.md` row's outcome cell: `📞 **colloquio** DD/MM — <next step>`, with a yes |
 

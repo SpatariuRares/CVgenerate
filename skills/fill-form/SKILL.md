@@ -1,6 +1,6 @@
 ---
-name: compila-form
-description: Open an application form in the human's Chrome (Claude in Chrome MCP) and fill it from the vault and the application's files - contacts, links, CV upload, letter and free-text answers - then stop before the final submit so the human checks and sends. Use when a form link is given for an application and when asked "compila il form", "compila la candidatura", "riempi il modulo", "inserisci i dati nel form", "fill the application", "fill in the form", after consegna has returned its verdict.
+name: fill-form
+description: Open an application form in the human's Chrome (Claude in Chrome MCP) and fill it from the vault and the application's files - contacts, links, CV upload, letter and free-text answers - then stop before the final submit so the human checks and sends. Use when a form link is given for an application and when asked "compila il form", "compila la candidatura", "riempi il modulo", "inserisci i dati nel form", "fill the application", "fill in the form", after final-check has returned its verdict.
 ---
 
 # Filling the application form
@@ -20,10 +20,10 @@ and the moment it is sent is the moment the `_Index.md` row changes. "Next",
 
 - **The form's URL.**
 - **The `<TAG>`.** If only a company is given, `brain/Ads/_Index.md` maps it.
-  No tag, no application: stop and point to `cv-da-annuncio`.
-- **The `consegna` verdict** for that tag, from this session or stated by the
-  human. `consegna` is user-invoked only, so if it has not run, ask the human
-  to run `/consegna <TAG>` or to say to go ahead without it. Its verdict also
+  No tag, no application: stop and point to `cv-from-ad`.
+- **The `final-check` verdict** for that tag, from this session or stated by the
+  human. `final-check` is user-invoked only, so if it has not run, ask the human
+  to run `/final-check <TAG>` or to say to go ahead without it. Its verdict also
   says **which PDF** goes where and which letter in which language: follow it.
   Without it the rule is: an upload field on a portal is read by a parser, so
   the `_ATS` PDF in the form's language; a file a person opens gets the
@@ -36,7 +36,7 @@ and the moment it is sent is the moment the `_Index.md` row changes. "Next",
 | Name, email, phone, city, LinkedIn, GitHub, driving licence, languages (and the CEFR level a form asks for) | `brain/Personal details.md` |
 | Years of experience, current role, figures | `brain/Metrics.md`, and the `profiles/<TAG>/content.json` the CV was built from, so form and CV agree |
 | CV upload | `output/<TAG>/<Name>_CV_<LANG>[_ATS].pdf`, absolute path, via `file_upload` |
-| Cover letter, "why us?", any free-text answer | `output/<TAG>/<field>.md`, the section in the form's language. If the file is missing, `lettera-motivazionale` writes it first; this skill does not compose prose |
+| Cover letter, "why us?", any free-text answer | `output/<TAG>/<field>.md`, the section in the form's language. If the file is missing, `cover-letter` writes it first; this skill does not compose prose |
 | Expected salary, notice period, availability date, date of birth, current salary, "how did you hear about us" | **ask**, unless the vault already holds the answer |
 
 Split names follow Personal details as written. Phone with the prefix the
@@ -56,7 +56,7 @@ report says it was approximated.
 ## Procedure
 
 1. **Gather before opening.** Read Personal details, the tag's files and the
-   consegna verdict. List the PDFs and `.md` files in `output/<TAG>/`.
+   final-check verdict. List the PDFs and `.md` files in `output/<TAG>/`.
 2. **Open the page.** Load the Chrome tools in one ToolSearch call:
    `tabs_context_mcp`, `tabs_create_mcp`, `navigate`, `read_page`, `find`,
    `form_input`, `computer`, `file_upload`, `get_page_text`. Check the tabs,
@@ -102,7 +102,7 @@ report says it was approximated.
 - Inventing an answer to a required field to get past validation.
 - Typing a figure that is not in Metrics, or a different one from the CV
   attached in the same form.
-- Attaching a PDF from another tag's folder, or one that consegna did not
+- Attaching a PDF from another tag's folder, or one that final-check did not
   verify as current.
 - Ticking consent boxes.
 - Retrying a field that rejects input more than twice: report it and move on.

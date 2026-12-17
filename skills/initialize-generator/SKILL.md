@@ -85,7 +85,7 @@ left empty, not invented. Check that the LinkedIn and GitHub URLs resolve, the
 way the note's own `## Notes` section warns.
 
 Offer, without insisting, to fill **`brain/Research.md`** now (roles wanted,
-hard filters, red flags): `cv-da-annuncio` reads it at its first step, and it
+hard filters, red flags): `cv-from-ad` reads it at its first step, and it
 can wait until the first ad.
 
 ## 4. The career, by interview
@@ -117,7 +117,7 @@ note; the next run picks up from what step 1 found.
    `## ❌ Numbers you do not have` and the bullet stays without it.
 5. **Projects** - personal and open-source work, one note each, with its repo.
    If `gh` is logged in, read the repo to fill *Stack* and set `sincronizzato:`
-   to today; otherwise leave the date empty, so `aggiorna-progetti` syncs it later.
+   to today; otherwise leave the date empty, so `sync-projects` syncs it later.
 6. **Skills** - only now, because a skill needs evidence and the evidence is
    the notes above. For each skill the human names, find the achievement or
    project that proves it: a central one gets a note in `brain/Skills/`, the
@@ -145,11 +145,11 @@ taken from `name` (`<Name>_CV_EN.pdf`), so it must be the one the human wants a
 recruiter to read.
 
 If `brain/Profiles/base.md` exists, fill every other field from it the way
-`cv-da-annuncio` writes a pair - read its *Repo mechanics* section: title and
+`cv-from-ad` writes a pair - read its *Repo mechanics* section: title and
 summary from the recipe, bullets copied verbatim from the formulations it
 names, education from `brain/Certifications.md`, skills as the slots list
 them. Nothing is authored in the JSON; a field the vault does not cover is
-removed from the example, not invented. Then run `controlla-vault` before the
+removed from the example, not invented. Then run `check-vault` before the
 build.
 
 If the interview stopped before the recipe, every other field stays a
@@ -179,7 +179,7 @@ The tests pass and `output/base/` holds `<Name>_CV_EN.pdf` and
 `<Name>_CV_EN_ATS.pdf`. A `[WARNING]` line on stderr or exit 1 is read and
 fixed, not reported as done: with placeholders, a clipped layout means a
 contact or language line too long for the sidebar; with a filled profile, cut
-by the *Cutting rule* of `cv-da-annuncio` and record the cut in
+by the *Cutting rule* of `cv-from-ad` and record the cut in
 `brain/Profiles/base.md` under *Deliberately left out*. Open the designed PDF for the human
 (`open` on macOS, `xdg-open` on Linux) so they see their name on it.
 
@@ -212,9 +212,9 @@ Only report these; installing them is the human's call.
 
 | Tool | Needed by | Check |
 |---|---|---|
-| `gh`, logged in | `evidenze-da-repo`, `aggiorna-progetti`, the `esploratore-repo` agent: they read the GitHub repos as evidence | `gh auth status` |
-| `claude` CLI | `aggiorna-progetti.sh`, the monthly unattended run: a cron or launchd line `GITHUB_USER=<github-user> CVGENERATE_HOME="<this folder>" "${CLAUDE_PLUGIN_ROOT}/scripts/aggiorna-progetti.sh"` (`cvgen` is on the PATH only inside Claude Code, never in a scheduler; the plugin path changes with each plugin update, so the line is re-pointed after one) | `command -v claude` |
-| Web search in the session | `indagine-azienda` | - |
+| `gh`, logged in | `repo-evidence`, `sync-projects`, the `repo-explorer` agent: they read the GitHub repos as evidence | `gh auth status` |
+| `claude` CLI | `sync-projects.sh`, the monthly unattended run: a cron or launchd line `GITHUB_USER=<github-user> CVGENERATE_HOME="<this folder>" "${CLAUDE_PLUGIN_ROOT}/scripts/sync-projects.sh"` (`cvgen` is on the PATH only inside Claude Code, never in a scheduler; the plugin path changes with each plugin update, so the line is re-pointed after one) | `command -v claude` |
+| Web search in the session | `company-check` | - |
 
 The GitHub user the skills ask for is the one in the GitHub row of
 `brain/Personal details.md`; once written there, they stop asking.
@@ -225,4 +225,4 @@ One short list: what was created, what was already there, which vault notes
 the interview wrote and where it stopped, what is still a placeholder, the
 numbers left without a source, what is optional and missing. End with the next
 step: if the interview stopped early, run this skill again to resume it;
-otherwise paste a job ad and let `cv-da-annuncio` take it from there.
+otherwise paste a job ad and let `cv-from-ad` take it from there.

@@ -1,12 +1,12 @@
 ---
-name: cerca-annunci
-description: Search LinkedIn and Indeed for job ads with JobSpy (cvgen cerca_annunci.py), mark the ones the vault already knows and the internships, and shortlist the rest against brain/Research.md so the human can pick which to turn into an application. Use when asked "cerca annunci", "trovami offerte", "ci sono annunci nuovi?", "cosa c'è in giro", "job search", "find me jobs", "new AI roles in my city", and before cv-da-annuncio when no ad has been pasted yet.
+name: find-job-ads
+description: Search LinkedIn and Indeed for job ads with JobSpy (cvgen find_job_ads.py), mark the ones the vault already knows and the internships, and shortlist the rest against brain/Research.md so the human can pick which to turn into an application. Use when asked "cerca annunci", "trovami offerte", "ci sono annunci nuovi?", "cosa c'è in giro", "job search", "find me jobs", "new AI roles in my city", and before cv-from-ad when no ad has been pasted yet.
 ---
 
 # Searching for ads
 
 Every other skill starts from an ad the human pasted. This one finds ads to
-paste. It ends where `cv-da-annuncio` begins: **it shortlists, the human
+paste. It ends where `cv-from-ad` begins: **it shortlists, the human
 picks.** Nothing found here is written into `brain/` until the human chooses
 it; an ad not chosen leaves no trace in the vault.
 
@@ -17,7 +17,7 @@ them here.
 ## The script
 
 ```bash
-cvgen cerca_annunci.py "AI Engineer" "Frontend Developer" \
+cvgen find_job_ads.py "AI Engineer" "Frontend Developer" \
   --luogo Milano --giorni 7 --csv <scratchpad>/ads.csv
 ```
 
@@ -55,7 +55,7 @@ trusted from the board.
    description from the CSV for the ones that look close.
 4. **Hand over** the table of the shortlist with links, and stop. The human
    picks.
-5. **For a chosen ad**, `cv-da-annuncio` takes over from step 1 with the full
+5. **For a chosen ad**, `cv-from-ad` takes over from step 1 with the full
    text. The CSV description can be that text when it is complete; when it is
    truncated, ask for the ad to be pasted.
 

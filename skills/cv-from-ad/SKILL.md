@@ -1,5 +1,5 @@
 ---
-name: cv-da-annuncio
+name: cv-from-ad
 description: Tailor the CV to a specific job ad using the brain/ vault as the source of truth, then generate the PDFs. Use when the user pastes a job ad or asks for a CV for a company or role - "fammi il CV per questo annuncio", "candidatura", "adatta il CV", "mi candido a", "job ad", "tailor my CV", "apply to this role" - and when updating an existing profile after a change to the vault.
 ---
 
@@ -78,13 +78,13 @@ prevent.
    text. Never work from a summary: the keyword table depends on exact strings.
 2. **Create `brain/Ads/<company>.md`** from the template and paste the raw
    text first, before any analysis, so the analysis stays checkable against it.
-   Then, still before the keyword table, run **`indagine-azienda`**: it checks
+   Then, still before the keyword table, run **`company-check`**: it checks
    the company for body rental and employer reputation and writes the company
    section of the note. On a 🔴 it stops for the human's answer; on 🟢 or 🟡
    continue here.
 3. **Extract the keyword table.** Every acronym goes through the alias table.
 4. **Verify every ❌ and 🟡 against the real code** - this is the
-   `evidenze-da-repo` skill, which owns the procedure: alias table first, then
+   `repo-evidence` skill, which owns the procedure: alias table first, then
    the repos (private included), then the vault gets the verdict. Do not write
    into `Gaps.md` from here. If a `Projects/` note's `sincronizzato:` date is
    older than ~3 months, that skill resyncs it.
@@ -101,7 +101,7 @@ prevent.
    serves, then use it. Never author a bullet straight into the JSON.
 8. **Write the pair.** Copy the profile's folder to `profiles/<COMPANY>/`, apply
    the deltas to `content.json`, and write every `mirror_<lang>.json` to match.
-9. **Audit, then build.** `controlla-vault` first - it checks every figure
+9. **Audit, then build.** `check-vault` first - it checks every figure
    against `brain/Metrics.md` and every skill against its evidence, which is
    cheaper before the PDFs exist than after. Then
    **`cvgen build <COMPANY>`**; on exit 1, cut and rerun - see below.
@@ -118,10 +118,10 @@ prevent.
     propose a `grilling` session (if available) to close them.
 11. **CHECKPOINT 2 - deliver:** the PDFs, the honest gap to say out loud at
     the interview, the gaps that emerged. This is a handover, not an approval.
-12. **Always end with `consegna`.** Every generated CV goes through the gate.
-    `consegna` is user-invoked only (`disable-model-invocation`), so the Skill
+12. **Always end with `final-check`.** Every generated CV goes through the gate.
+    `final-check` is user-invoked only (`disable-model-invocation`), so the Skill
     tool refuses it and its steps must not be replayed by hand. Close the
-    handover with the exact command, `/consegna <TAG>`, as the last line - not
+    handover with the exact command, `/final-check <TAG>`, as the last line - not
     as an option.
 
 ## Cutting rule

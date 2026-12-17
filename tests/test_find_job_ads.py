@@ -1,4 +1,4 @@
-import cerca_annunci as ca
+import find_job_ads as ca
 from conftest import write
 from src.vault import Vault
 

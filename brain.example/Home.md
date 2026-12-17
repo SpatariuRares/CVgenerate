@@ -39,7 +39,7 @@ When a new CV is needed nothing gets rewritten: you pick which formulation to us
 This vault holds the **decisions**: which fact is true, which formulation to use,
 what goes into a CV and in what order. The **execution** — writing the JSON,
 building the PDFs, checking that nothing was clipped — belongs to the
-`cv-da-annuncio` skill of the `cvgenerate` plugin. Those steps are deliberately not
+`cv-from-ad` skill of the `cvgenerate` plugin. Those steps are deliberately not
 described here: described in two places, they would drift apart, and this is the
 file you open first.
 

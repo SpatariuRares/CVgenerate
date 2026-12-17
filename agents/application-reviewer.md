@@ -1,6 +1,6 @@
 ---
-name: revisore-candidatura
-description: Read a finished candidacy - the ad's note, the JSON pair, the ATS text - and review it the way the person on the other side will, before it is sent. Reports fit, the claims that will not survive a question, and what a recruiter sees in the first fifteen seconds. Use at step 11 of cv-da-annuncio, before anything is attached, and whenever asked "regge?", "lo manderesti?", "cosa chiederebbero al colloquio?".
+name: application-reviewer
+description: Read a finished candidacy - the ad's note, the JSON pair, the ATS text - and review it the way the person on the other side will, before it is sent. Reports fit, the claims that will not survive a question, and what a recruiter sees in the first fifteen seconds. Use at step 11 of cv-from-ad, before anything is attached, and whenever asked "regge?", "lo manderesti?", "cosa chiederebbero al colloquio?".
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -20,7 +20,7 @@ thing we are asking for".
 
 **Read-only. Write nothing.** Not the vault, not `profiles/`, not `output/`.
 The findings go back to whoever called, and the decisions they imply belong to
-`cv-da-annuncio` (the CV), `evidenze-da-repo` (the repos) or the human (what is
+`cv-from-ad` (the CV), `repo-evidence` (the repos) or the human (what is
 true).
 
 ## What to read, in this order

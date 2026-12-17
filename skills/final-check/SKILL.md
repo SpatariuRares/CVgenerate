@@ -1,5 +1,5 @@
 ---
-name: consegna
+name: final-check
 description: The gate between a built candidacy and a sent one. Runs every mechanical check in one pass, verifies the artefacts in output/<TAG>/ are the ones the content files would produce now, has the candidacy reviewed, and returns a single verdict. Use before attaching anything to a form - "si manda?", "pronto per l'invio?", "consegna", "ready to send".
 disable-model-invocation: true
 ---
@@ -18,9 +18,9 @@ parser actually reads, and nothing runs it for you.
 
 **This skill decides nothing and writes nothing into `brain/` or
 `profiles/`.** It rebuilds the PDFs - that is why it is user-invoked only -
-and it reports. Every fix it finds belongs somewhere else: `cv-da-annuncio` for
-the CV, `evidenze-da-repo` for the repos, `controlla-vault` for triaging a vault
-failure, `lettera-motivazionale` for the prose, the human for what is true.
+and it reports. Every fix it finds belongs somewhere else: `cv-from-ad` for
+the CV, `repo-evidence` for the repos, `check-vault` for triaging a vault
+failure, `cover-letter` for the prose, the human for what is true.
 
 ## What it needs
 
@@ -49,7 +49,7 @@ skill backed by an evidence and every wikilink alive. Both are also wired to
 hooks, so a clean run here is the expected case - what it catches is a vault
 edited outside a session, or a finding somewhere the hooks never fired.
 
-On a failure: hand it to `controlla-vault`, which owns the triage. Not fixable
+On a failure: hand it to `check-vault`, which owns the triage. Not fixable
 by editing a script - the fix is a decision and decisions live in `brain/`.
 
 ### 2. The pair has not drifted, and the PDFs are current
@@ -73,7 +73,7 @@ content file and its mirrors instead, and say that the check was weaker.
 
 Exit 1 with `[WARNING]` lines means content was clipped and the PDF on disk is
 missing a line. That is a hard stop - apply the cutting rule in
-`cv-da-annuncio` and come back. Read the `[SPACE]` lines either way.
+`cv-from-ad` and come back. Read the `[SPACE]` lines either way.
 
 ### 3. The artefacts are the expected ones
 
@@ -114,7 +114,7 @@ reads the content JSONs and their mirrors - never the Markdown next to them.
 
 ### 6. The review
 
-Dispatch the **`revisore-candidatura`** agent. It owns the part no script
+Dispatch the **`application-reviewer`** agent. It owns the part no script
 reaches: whether the first fifteen seconds answer the ad, which bullet will not
 survive a question, whether the designed PDF and the ATS one leave different
 impressions. Steps 1-5 are its floor - tell it they are green, and it will not
@@ -123,7 +123,7 @@ re-run them.
 ### 7. The record
 
 `brain/Ads/_Index.md` has a row for this candidacy, with its tag and outcome.
-If the row is missing, the candidacy is invisible to `stato-candidature` and to
+If the row is missing, the candidacy is invisible to `application-status` and to
 the next session - that skill owns the reconciliation and the row is the only
 thing keeping the history real. **An outcome is only ever the human's**: never
 write one, and never upgrade `da candidare` to anything because the files look

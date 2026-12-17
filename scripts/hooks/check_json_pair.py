@@ -2,7 +2,7 @@
 
 `check_numbers.py` (golden rule 1 - every figure is in `brain/Metriche.md`) and
 `check_shape.py` (the content JSON and its Italian mirror have not drifted) only
-ran from `scripts/build.sh` or by hand through the `controlla-vault` skill. Both
+ran from `scripts/build.sh` or by hand through the `check-vault` skill. Both
 are cheap - the whole repo audits in ~40 ms - and both catch mistakes that are
 far more expensive once a PDF has been attached to an application:
 
@@ -16,7 +16,7 @@ reports another one's findings. Exits 2 with the output on stderr when a check
 fails - the agent reads that and fixes it before building.
 
 A missing mirror is not treated as a failure: writing the content file first and
-the mirror second is the normal order of step 8 of `cv-da-annuncio`. It is
+the mirror second is the normal order of step 8 of `cv-from-ad`. It is
 printed as a reminder instead, because forgetting the second half is the single
 most common way this repo ships a stale Italian CV.
 """

@@ -1,5 +1,5 @@
 ---
-name: leggi-risposte
+name: read-replies
 description: Read the companies' replies in Gmail (rejections, interview invitations, tests, requests for information), match each to its row in brain/Ads/_Index.md and propose the new outcome; with the human's yes, update the row and put an interview invitation in Google Calendar. With the argument `auto` it only reports, for a scheduled run. Use by hand when asked "leggi le risposte", "mi hanno risposto?", "controlla la mail", "ci sono risposte dalle aziende?", "check replies", "any news from companies?".
 ---
 
@@ -80,7 +80,7 @@ No message bodies are copied anywhere beyond the one-line quote.
    application's record and stays as it is.
 4. **Calendar**, for an interview with a fixed date and time: create the event
    in the primary calendar, with the human's yes:
-   - title `Interview — <Company>` (the exact prefix `debrief-colloquio`
+   - title `Interview — <Company>` (the exact prefix `interview-debrief`
      looks for), the start and end from the email (default 45 minutes)
    - description: the role, who leads it, the video link, the Gmail link, and
      `[[Ads/<note>]]`
@@ -90,10 +90,10 @@ No message bodies are copied anywhere beyond the one-line quote.
    For a **test with a deadline**, the same, as an all-day event on the
    deadline titled `Test — <Company>`, with the test link and the
    instructions (time limit, rules, who to tell when done) in the
-   description. That event is what lets `debrief-colloquio` ask, after the
+   description. That event is what lets `interview-debrief` ask, after the
    deadline, whether it was done.
 5. A request for information is not answered here: say who owns it
-   (`compila-form`, `lettera-motivazionale`, or the human).
+   (`fill-form`, `cover-letter`, or the human).
 
 ## Failure modes to avoid
 

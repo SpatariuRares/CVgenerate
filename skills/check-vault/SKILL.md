@@ -1,6 +1,6 @@
 ---
-name: controlla-vault
-description: Audit the vault and the generated CVs against the golden rules in brain/Home.md - every figure traceable to Metrics, every skill backed by an evidence, no dead links, no drift between a content JSON and its mirrors - then triage what comes out. Use before sending a candidacy, after a session of vault edits, after evidenze-da-repo, and when asked to "controlla il vault", "audit", "è tutto coerente?", "check the CVs", "verifica le regole d'oro", "verify the golden rules".
+name: check-vault
+description: Audit the vault and the generated CVs against the golden rules in brain/Home.md - every figure traceable to Metrics, every skill backed by an evidence, no dead links, no drift between a content JSON and its mirrors - then triage what comes out. Use before sending a candidacy, after a session of vault edits, after repo-evidence, and when asked to "controlla il vault", "audit", "è tutto coerente?", "check the CVs", "verifica le regole d'oro", "verify the golden rules".
 ---
 
 # Audit of the vault
@@ -10,7 +10,7 @@ machine, and this skill owns running them and - the part a script cannot do -
 deciding what each finding means.
 
 It does **not** generate PDFs. If the audit ends in an edit to a JSON pair, the
-rebuild goes through `cvgen build <TAG>` (see `cv-da-annuncio`), because a
+rebuild goes through `cvgen build <TAG>` (see `cv-from-ad`), because a
 JSON edited without a rebuild is a CV that says one thing and ships another.
 
 ## The three checks
@@ -54,7 +54,7 @@ different things about the same fact is not a style difference - it goes in
 `brain/Open questions.md` until the truth is known.
 
 A stale `sincronizzato:` or a suspected gap is not this skill's to answer: hand
-it to `evidenze-da-repo`, which looks at the code.
+it to `repo-evidence`, which looks at the code.
 
 ## Procedure
 
@@ -73,7 +73,7 @@ it to `evidenze-da-repo`, which looks at the code.
    - the PDFs in `output/` must match the JSONs.
 6. **Re-run the three checks** and report the before/after count.
 7. **Hand over:** what was fixed, what is now tracked in `Open questions.md`,
-   what is waiting on `evidenze-da-repo`, and whether every check is green.
+   what is waiting on `repo-evidence`, and whether every check is green.
 
 ## A red check is not always a bug
 

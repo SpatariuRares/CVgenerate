@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Unattended run of the aggiorna-progetti skill. Meant to be launched once a
+# Unattended run of the sync-projects skill. Meant to be launched once a
 # month by a scheduler you set up yourself, for example a crontab line:
 #
-#   0 9 1 * *  GITHUB_USER=<github-user> /path/to/CVgenerate/scripts/aggiorna-progetti.sh
+#   0 9 1 * *  GITHUB_USER=<github-user> /path/to/CVgenerate/scripts/sync-projects.sh
 #
 # or a launchd agent on macOS running the same command. With the plugin, the
 # career folder is named and the script is the plugin's copy:
 #
 #   0 9 1 * *  GITHUB_USER=<github-user> CVGENERATE_HOME=/path/to/career \
-#              /path/to/plugin/scripts/aggiorna-progetti.sh
+#              /path/to/plugin/scripts/sync-projects.sh
 #
 # GITHUB_USER is the account whose repositories back the Projects/ notes.
 # Edits land uncommitted in brain/; the report goes to a log file (and to a
@@ -18,7 +18,7 @@ set -u
 unset CDPATH
 
 if [ -z "${GITHUB_USER:-}" ]; then
-  echo "aggiorna-progetti: set GITHUB_USER to the GitHub account that owns the repos" >&2
+  echo "sync-projects: set GITHUB_USER to the GitHub account that owns the repos" >&2
   exit 2
 fi
 
@@ -33,12 +33,12 @@ else
   cd "$CODE" || exit 1
   PLUGIN=(--plugin-dir "$CODE")
 fi
-LOG_DIR="${AGGIORNA_PROGETTI_LOGS:-$HOME/.local/state/aggiorna-progetti}"
+LOG_DIR="${SYNC_PROJECTS_LOGS:-$HOME/.local/state/sync-projects}"
 mkdir -p "$LOG_DIR"
-WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/aggiorna-progetti.XXXXXX")
+WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/sync-projects.XXXXXX")
 LOG="$LOG_DIR/$(date +%Y-%m-%d).md"
 
-claude -p "/cvgenerate:aggiorna-progetti WORKDIR=$WORKDIR GITHUB_USER=$GITHUB_USER" \
+claude -p "/cvgenerate:sync-projects WORKDIR=$WORKDIR GITHUB_USER=$GITHUB_USER" \
   ${PLUGIN[@]+"${PLUGIN[@]}"} \
   --permission-mode acceptEdits \
   --allowedTools "Read" "Grep" "Glob" "Edit" "Write" "Agent" \
@@ -51,9 +51,9 @@ rm -rf "$WORKDIR"
 if [ $STATUS -eq 0 ]; then MSG="Done: report in $LOG, review the edits with git diff"
 else MSG="Error ($STATUS): see $LOG"; fi
 if command -v osascript >/dev/null 2>&1; then
-  osascript -e "display notification \"$MSG\" with title \"aggiorna-progetti\""
+  osascript -e "display notification \"$MSG\" with title \"sync-projects\""
 elif command -v notify-send >/dev/null 2>&1; then
-  notify-send "aggiorna-progetti" "$MSG"
+  notify-send "sync-projects" "$MSG"
 else
   echo "$MSG"
 fi
