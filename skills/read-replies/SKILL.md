@@ -18,7 +18,7 @@ still only ever the human's.
 | interactive | the human asked | `_Index.md` and Calendar, **after a yes for each change** |
 
 In `auto`, if the Gmail tools are not available, the output is the single line
-`CONNETTORE NON DISPONIBILE: Gmail` and nothing else, so the scheduled caller
+`CONNECTOR UNAVAILABLE: Gmail` and nothing else, so the scheduled caller
 can look for that exact line and retry the run.
 
 ## Gmail

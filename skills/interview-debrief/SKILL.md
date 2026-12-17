@@ -46,7 +46,7 @@ date. Pending = the event has ended and there is no row.
 | interactive | asks, then writes |
 
 In `auto`, if the Calendar tools are not available, the output is the single
-line `CONNETTORE NON DISPONIBILE: Calendar` and nothing else, so the scheduled
+line `CONNECTOR UNAVAILABLE: Calendar` and nothing else, so the scheduled
 caller can look for that exact line and retry the run.
 
 ## Asking
