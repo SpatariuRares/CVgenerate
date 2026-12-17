@@ -3,7 +3,7 @@
   "displayName": "CVgenerate",
   "description": "Tailor a CV to a job ad from an Obsidian career vault, build the PDFs, and follow the application through to the interview.",
   "author": { "name": "SpatariuRares" },
-  "repository": "https://github.com/SpatariuRares/CVgenerate-public",
+  "repository": "https://github.com/SpatariuRares/CVgenerate",
   "license": "MIT",
   "keywords": ["cv", "resume", "job-search", "obsidian"]
 }

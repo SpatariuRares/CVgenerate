@@ -41,7 +41,7 @@ The skills, agents and hooks ship as the `cvgenerate` plugin. Install it, then
 open Claude Code in an empty folder that will hold your career:
 
 ```text
-/plugin marketplace add SpatariuRares/CVgenerate-public
+/plugin marketplace add SpatariuRares/CVgenerate
 /plugin install cvgenerate@cvgenerate
 /cvgenerate:initialize-generator
 ```
