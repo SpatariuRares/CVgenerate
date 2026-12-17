@@ -18,26 +18,25 @@ them here.
 
 ```bash
 cvgen find_job_ads.py "AI Engineer" "Frontend Developer" \
-  --luogo Milano --giorni 7 --csv <scratchpad>/ads.csv
+  --location Milano --days 7 --csv <scratchpad>/ads.csv
 ```
 
-- one or more search terms; `--luogo` (default `Italia`, all of it),
-  `--remoto`, `--giorni` (default 7), `--risultati` per term and board (20),
-  `--siti` (default `linkedin indeed`), `--descrizioni` to fetch LinkedIn ad
+- one or more search terms; `--location` (default `Italia`, all of it),
+  `--remote`, `--days` (default 7), `--results` per term and board (20),
+  `--boards` (default `linkedin indeed`), `--descriptions` to fetch LinkedIn ad
   text too (slower, more likely to be rate-limited)
-- the search targets the Italian boards (`COUNTRY` in the script); the flags
-  and the table headers are in Italian
+- the search targets the Italian boards (`COUNTRY` in the script)
 - prints a markdown table, newest first, after dropping reposts across boards
 - `--csv` keeps every column, the full description included. Write it to the
   scratchpad, never into the repo or `brain/`
 
-The `Segnali` column is mechanical, and each mark is a lead, not a verdict:
+The `Signals` column is mechanical, and each mark is a lead, not a verdict:
 
 | Mark | Means | What to do |
 |---|---|---|
-| `📁 già nel vault` | the ad's job id is in a note in `brain/Ads/` | drop it from the shortlist; mention it only if it is a repost of one already sent |
+| `📁 already in the vault` | the ad's job id is in a note in `brain/Ads/` | drop it from the shortlist; mention it only if it is a repost of one already sent |
 | `🔁 [[Ads/...]]` | the company has a note, for any role | read that note's verdict and outcome (a `## Company` section, a rejection) before proposing it |
-| `⛔ stage?` | stage / internship / tirocinio in the title or text | a hard reject in Research.md *if* it is the contract. The word can sit elsewhere ("no stage"): read the text before dropping a promising one |
+| `⛔ internship?` | stage / internship / tirocinio in the title or text | a hard reject in Research.md *if* it is the contract. The word can sit elsewhere ("no stage"): read the text before dropping a promising one |
 
 Terms: start from the tracks in Research.md and the roles of the profiles in
 `brain/Profiles/`. Indeed matches loosely (a search for "AI Engineer" returns
@@ -63,10 +62,10 @@ trusted from the board.
 
 Called with the argument `auto`, for a scheduled run nobody is watching:
 
-- `--giorni 1`: only what was posted since the previous run
+- `--days 1`: only what was posted since the previous run
 - the terms come from the tracks in Research.md and the roles in
   `brain/Profiles/`, at most four, so the boards are not hammered
-- no `--csv`, no `--descrizioni`: the shortlist is judged from titles,
+- no `--csv`, no `--descriptions`: the shortlist is judged from titles,
   companies and places, and says so
 - the output is the shortlist (step 3) and the count of what was dropped and
   why. Steps 4 and 5 wait for the human, who reads the report
@@ -74,10 +73,10 @@ Called with the argument `auto`, for a scheduled run nobody is watching:
 ## Failure modes to avoid
 
 - Writing notes or `_Index.md` rows for ads nobody chose.
-- Dropping an ad on `⛔ stage?` without reading why it was marked.
+- Dropping an ad on `⛔ internship?` without reading why it was marked.
 - Rejecting on salary when the ad does not state it: unknown is a question,
   not a reject.
 - Hammering the boards. LinkedIn rate-limits after a few hundred results; a
-  search that comes back empty or with `[ERRORE]` is reported, not retried in
+  search that comes back empty or with `[ERROR]` is reported, not retried in
   a loop.
 - Starting the application before the human chose.

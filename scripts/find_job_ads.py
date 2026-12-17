@@ -9,10 +9,10 @@ marks three things a reader would otherwise check by hand:
 - the ad is already in the vault's ad folder (its job id appears in a note)
 - the company already has a note there, under any role
 - the title or text says stage / internship / tirocinio, a hard reject in
-  `brain/Ricerca.md` that must still be confirmed by reading the ad
+  `brain/Research.md` that must still be confirmed by reading the ad
 
-    scripts/find_job_ads.py "AI Engineer" "Frontend Developer" --luogo Milano
-    scripts/find_job_ads.py "AI Engineer" --remoto --giorni 3 --csv /tmp/ads.csv
+    scripts/find_job_ads.py "AI Engineer" "Frontend Developer" --location Milano
+    scripts/find_job_ads.py "AI Engineer" --remote --days 3 --csv /tmp/ads.csv
 
 `--csv` keeps every column JobSpy returns, the full description included, so
 the text of a chosen ad can be read without opening the board.
@@ -112,9 +112,9 @@ def signals(row: Dict, known: KnownAds) -> str:
     marks = []
     text = f"{row.get('title') or ''} {'' if blank(row.get('description')) else row['description']}"
     if INTERNSHIP.search(text):
-        marks.append("⛔ stage?")
+        marks.append("⛔ internship?")
     if known.note_with_job(row.get("job_url")):
-        marks.append("📁 già nel vault")
+        marks.append("📁 already in the vault")
     else:
         note = known.note_for_company(row.get("company"))
         if note:
@@ -136,12 +136,12 @@ def cell(value) -> str:
 
 
 def render(rows: List[Dict]) -> str:
-    header = ["Data", "Sito", "Titolo", "Azienda", "Luogo", "RAL", "Segnali", "Link"]
+    header = ["Date", "Board", "Title", "Company", "Location", "Salary", "Signals", "Link"]
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for row in sorted(rows, key=lambda r: cell(r.get("date_posted")), reverse=True):
         lines.append("| " + " | ".join(cell(v) for v in (
             row.get("date_posted"), row.get("site"), row.get("title"), row.get("company"),
-            row.get("location"), salary(row), row.get("segnali"), row.get("job_url"))) + " |")
+            row.get("location"), salary(row), row.get("signals"), row.get("job_url"))) + " |")
     return "\n".join(lines)
 
 
@@ -154,47 +154,52 @@ def search(terms: List[str], args) -> Tuple[List[Dict], List[str]]:
     for term in terms:
         try:
             frame = scrape_jobs(
-                site_name=args.siti, search_term=term,
-                location=args.luogo,
-                is_remote=args.remoto, country_indeed=COUNTRY,
-                results_wanted=args.risultati, hours_old=args.giorni * 24,
-                linkedin_fetch_description=args.descrizioni, verbose=0)
+                site_name=args.boards, search_term=term,
+                location=args.location,
+                is_remote=args.remote, country_indeed=COUNTRY,
+                results_wanted=args.results, hours_old=args.days * 24,
+                linkedin_fetch_description=args.descriptions, verbose=0)
         except Exception as error:  # one board failing must not lose the others
             failed.append(f"{term}: {error}")
             continue
         for row in frame.to_dict("records"):
-            row["cercato"] = term
+            row["searched"] = term
             rows.append(row)
     return rows, failed
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("termini", nargs="+", help='uno o più termini, es. "AI Engineer"')
-    parser.add_argument("--luogo", default="Italia", help="città o regione (default tutta Italia)")
-    parser.add_argument("--remoto", action="store_true", help="solo annunci da remoto")
-    parser.add_argument("--siti", nargs="+", default=list(SITES),
-                        help=f"bacheche JobSpy (default {' '.join(SITES)})")
-    parser.add_argument("--giorni", type=int, default=7, help="pubblicati negli ultimi N giorni")
-    parser.add_argument("--risultati", type=int, default=20, help="per termine e per sito")
-    parser.add_argument("--descrizioni", action="store_true",
-                        help="scarica anche il testo degli annunci LinkedIn (più lento)")
-    parser.add_argument("--csv", type=Path, help="salva qui tutte le colonne, testo compreso")
-    args = parser.parse_args(argv)
+    parser.add_argument("terms", nargs="+", help='one or more search terms, e.g. "AI Engineer"')
+    parser.add_argument("--location", default="Italia",
+                        help="city or region (default: all of Italy)")
+    parser.add_argument("--remote", action="store_true", help="remote ads only")
+    parser.add_argument("--boards", nargs="+", default=list(SITES),
+                        help=f"JobSpy boards (default: {' '.join(SITES)})")
+    parser.add_argument("--days", type=int, default=7, help="posted in the last N days")
+    parser.add_argument("--results", type=int, default=20, help="per term and per board")
+    parser.add_argument("--descriptions", action="store_true",
+                        help="also fetch the text of LinkedIn ads (slower)")
+    parser.add_argument("--csv", type=Path, help="save every column here, text included")
+    return parser
 
-    rows, failed = search(args.termini, args)
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+
+    rows, failed = search(args.terms, args)
     for line in failed:
-        print(f"[ERRORE] {line}", file=sys.stderr)
-    if failed and len(failed) == len(args.termini):
+        print(f"[ERROR] {line}", file=sys.stderr)
+    if failed and len(failed) == len(args.terms):
         return 1
 
     rows = dedupe(rows)
     known = KnownAds(Vault.find(ROOT))
     for row in rows:
-        row["segnali"] = signals(row, known)
+        row["signals"] = signals(row, known)
 
     print(render(rows))
-    print(f"\n{len(rows)} annunci unici.", file=sys.stderr)
+    print(f"\n{len(rows)} unique ads.", file=sys.stderr)
     if args.csv:
         import pandas as pd
         pd.DataFrame(rows).to_csv(args.csv, index=False)
